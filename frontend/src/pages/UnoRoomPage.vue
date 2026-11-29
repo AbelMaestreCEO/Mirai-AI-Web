@@ -70,130 +70,132 @@
 
       <!-- Partida -->
       <template v-else>
-        <section class="game-card uno-table">
-          <div class="turn-bar" :class="{ 'my-turn': isMyTurn, waiting: state.status === 'question' }">
-            <div class="turn-info">
-              <template v-if="state.status === 'question'">
-                <span class="muted small">Ronda de preguntas</span>
-                <strong v-if="questionEventLabel">{{ questionEventLabel }}</strong>
-                <span v-if="answerLeft !== null" class="timer">{{ answerLeft }} s</span>
-              </template>
-              <template v-else>
-                <span class="muted small">Turno</span>
-                <strong>{{ currentPlayer?.nickname ?? '—' }}</strong>
-                <span v-if="turnLeft !== null" class="timer">{{ turnLeft }} s</span>
-              </template>
-            </div>
-            <div class="direction" :title="state.direction === 1 ? 'Sentido horario' : 'Sentido antihorario'">
-              {{ state.direction === 1 ? '↻' : '↺' }}
-            </div>
-          </div>
+        <section class="game-card uno-table-card">
+          <div class="uno-table" :class="{ 'is-question': state.status === 'question' }">
+            <div class="table-surface" aria-hidden="true" />
 
-          <div class="rivals" role="list" aria-label="Jugadores">
+            <div class="table-hud" aria-live="polite">
+              <span class="hud-chip">Ronda {{ state.round }}</span>
+              <span class="hud-chip hud-dir" :title="state.direction === 1 ? 'Sentido horario' : 'Sentido antihorario'">
+                {{ state.direction === 1 ? '↻' : '↺' }}
+              </span>
+              <span v-if="state.status === 'question' && questionEventLabel" class="hud-chip hud-question">
+                {{ questionEventLabel }}
+              </span>
+            </div>
+
             <div
-              v-for="p in playablePlayers"
-              :key="`rival-${p.id}`"
-              class="rival"
-              :class="{ active: p.id === currentPlayer?.id, me: p.id === you, offline: !p.connected }"
-              role="listitem"
+              v-for="p in opponents"
+              :key="`seat-${p.id}`"
+              class="seat"
+              :class="[`seat--${seatFor(p.id)}`, { active: p.id === currentPlayer?.id, offline: !p.connected }]"
             >
-              <span class="rival-name">
-                {{ p.nickname }}
-                <span v-if="p.id === you" class="you-badge">Tú</span>
-              </span>
-              <span class="rival-cards" :aria-label="`${p.handCount} cartas`">
-                <span class="mini-back" aria-hidden="true" />
-                <span class="mini-count">{{ p.handCount }}</span>
-              </span>
-              <span v-if="p.penalty > 0" class="penalty-badge" :title="`Penalización de nota: -${p.penalty}%`">-{{ p.penalty }}%</span>
-            </div>
-          </div>
-
-          <div class="table-center">
-            <div class="pile">
-              <span class="pile-label">Mazo</span>
-              <button
-                class="deck-card"
-                type="button"
-                :disabled="!canDraw"
-                :aria-label="canDraw ? 'Robar una carta' : 'No puedes robar ahora'"
-                @click="draw"
-              >
-                <span class="deck-count">{{ state.deckCount }}</span>
-              </button>
-              <span class="pile-label">{{ canDraw ? 'Robar' : '—' }}</span>
-            </div>
-
-            <div class="pile">
-              <span class="pile-label">Descarte</span>
-              <div
-                v-if="state.discardTop"
-                class="uno-card discard"
-                :class="[colorClass(state.discardTop.color ?? state.activeColor), { 'has-face': !!cardFaceUrl(state.discardTop) }]"
-              >
+              <div class="seat-avatar">
                 <img
-                  v-if="cardFaceUrl(state.discardTop)"
-                  class="card-face"
-                  :src="cardFaceUrl(state.discardTop) ?? ''"
-                  alt=""
-                  draggable="false"
-                />
-                <span v-else class="card-value">{{ cardLabel(state.discardTop) }}</span>
+                  v-if="p.avatarUrl && !brokenAvatars.has(p.id)"
+                  :src="p.avatarUrl"
+                  :alt="`Avatar de ${p.nickname}`"
+                  loading="lazy"
+                  @error="brokenAvatars.add(p.id)"
+                >
+                <span v-else class="seat-initials">{{ initials(p.nickname) }}</span>
+                <span v-if="p.id === currentPlayer?.id" class="turn-dot" aria-label="En turno" />
               </div>
-              <div v-else class="uno-card discard empty">—</div>
-              <span class="active-color" :class="colorClass(state.activeColor)">
-                Color activo: {{ colorName(state.activeColor) }}
+              <div class="seat-cards" :aria-label="`${p.handCount} cartas`">
+                <template v-if="p.handCount > 0">
+                  <span v-for="i in Math.min(7, p.handCount)" :key="`back-${p.id}-${i}`" class="card-back" aria-hidden="true" />
+                  <span v-if="p.handCount > 7" class="card-back card-back--count" :title="`${p.handCount} cartas`">{{ p.handCount }}</span>
+                </template>
+                <span v-else class="seat-empty">Sin cartas</span>
+              </div>
+              <span class="seat-name">
+                {{ p.nickname }}
+                <span v-if="p.penalty > 0" class="seat-penalty">-{{ p.penalty }}%</span>
               </span>
             </div>
-          </div>
 
-          <div class="hand-head">
-            <h3>Tu mano</h3>
-            <span v-if="(me?.penalty ?? 0) > 0" class="penalty-chip">Penalización: -{{ me?.penalty }}%</span>
-            <span v-if="isMyTurn && !hasLegal" class="muted small">Sin jugadas legales: roba una carta.</span>
-            <span v-else-if="isMyTurn && drawnThisTurn" class="muted small">Puedes jugar o pulsar «Pasar».</span>
-            <span v-else-if="isMyTurn" class="muted small">Juega una carta resaltada.</span>
-          </div>
+            <div class="table-center">
+              <div class="pile">
+                <span class="pile-label">Mazo</span>
+                <button
+                  class="deck-card"
+                  type="button"
+                  :disabled="!canDraw"
+                  :aria-label="canDraw ? 'Robar una carta' : 'No puedes robar ahora'"
+                  @click="draw"
+                >
+                  <span class="deck-count">{{ state.deckCount }}</span>
+                </button>
+                <span class="pile-label">{{ canDraw ? 'Robar' : '—' }}</span>
+              </div>
 
-          <div class="hand" role="list" aria-label="Tu mano">
-            <button
-              v-for="card in myHand"
-              :key="card.id"
-              class="uno-card hand-card"
-              :class="[colorClass(card.color ?? 'wild'), { legal: isLegal(card), dim: isMyTurn && !isLegal(card), 'has-face': !!cardFaceUrl(card) }]"
-              type="button"
-              :disabled="!isMyTurn || state.status !== 'playing' || !isLegal(card)"
-              :aria-label="`Jugar ${cardLabel(card)} ${colorName(card.color ?? 'wild')}`"
-              @click="tryPlay(card)"
-            >
-              <img
-                v-if="cardFaceUrl(card)"
-                class="card-face"
-                :src="cardFaceUrl(card) ?? ''"
-                alt=""
-                draggable="false"
-              />
-              <template v-else>
-                <span class="card-value">{{ cardLabel(card) }}</span>
-                <span class="card-color-name">{{ colorName(card.color ?? 'wild') }}</span>
-              </template>
-            </button>
-            <span v-if="myHand.length === 0" class="muted small">Sin cartas.</span>
+              <div class="pile">
+                <span class="pile-label">Descarte</span>
+                <div
+                  v-if="state.discardTop"
+                  class="uno-card discard"
+                  :class="[colorClass(state.discardTop.color ?? state.activeColor), { 'has-face': !!cardFaceUrl(state.discardTop) }]"
+                >
+                  <img
+                    v-if="cardFaceUrl(state.discardTop)"
+                    class="card-face"
+                    :src="cardFaceUrl(state.discardTop) ?? ''"
+                    alt=""
+                    draggable="false"
+                  />
+                  <span v-else class="card-value">{{ cardLabel(state.discardTop) }}</span>
+                </div>
+                <div v-else class="uno-card discard empty">—</div>
+                <span class="active-color" :class="colorClass(state.activeColor)">
+                  {{ colorName(state.activeColor) }}
+                </span>
+              </div>
+            </div>
+
+            <div class="seat seat--bottom me-seat" :class="{ active: isMyTurn }">
+              <div class="me-label">
+                <span class="you-badge">Tú</span>
+                <span v-if="isMyTurn" class="turn-text">Tu turno</span>
+                <span v-else-if="state.status === 'playing' && currentPlayer" class="muted small">
+                  Turno de {{ currentPlayer.nickname }}
+                </span>
+                <span v-if="(me?.penalty ?? 0) > 0" class="penalty-chip">-{{ me?.penalty }}%</span>
+              </div>
+              <div class="hand" role="list" aria-label="Tu mano">
+                <button
+                  v-for="card in myHand"
+                  :key="card.id"
+                  class="uno-card hand-card"
+                  :class="[colorClass(card.color ?? 'wild'), { legal: isLegal(card), dim: isMyTurn && !isLegal(card), 'has-face': !!cardFaceUrl(card) }]"
+                  type="button"
+                  :disabled="!isMyTurn || state.status !== 'playing' || !isLegal(card)"
+                  :aria-label="`Jugar ${cardLabel(card)} ${colorName(card.color ?? 'wild')}`"
+                  @click="tryPlay(card)"
+                >
+                  <img
+                    v-if="cardFaceUrl(card)"
+                    class="card-face"
+                    :src="cardFaceUrl(card) ?? ''"
+                    alt=""
+                    draggable="false"
+                  />
+                  <template v-else>
+                    <span class="card-value">{{ cardLabel(card) }}</span>
+                    <span class="card-color-name">{{ colorName(card.color ?? 'wild') }}</span>
+                  </template>
+                </button>
+                <span v-if="myHand.length === 0" class="muted small">Sin cartas.</span>
+              </div>
+            </div>
           </div>
 
           <div class="hand-actions">
-            <button
-              v-if="canDraw"
-              class="btn-primary"
-              type="button"
-              @click="draw"
-            >Robar carta</button>
-            <button
-              v-if="isMyTurn && drawnThisTurn"
-              class="btn-secondary"
-              type="button"
-              @click="pass"
-            >Pasar</button>
+            <button v-if="canDraw" class="btn-primary" type="button" @click="draw">Robar carta</button>
+            <button v-if="isMyTurn && drawnThisTurn" class="btn-secondary" type="button" @click="pass">Pasar</button>
+            <span v-if="isMyTurn && !hasLegal && !drawnThisTurn" class="muted small">Sin jugadas legales: roba una carta.</span>
+            <span v-else-if="isMyTurn && drawnThisTurn" class="muted small">Puedes jugar o pulsar «Pasar».</span>
+            <span v-else-if="isMyTurn" class="muted small">Juega una carta resaltada.</span>
+            <span v-if="turnLeft !== null && state.status === 'playing'" class="turn-timer">{{ turnLeft }} s</span>
           </div>
         </section>
       </template>
@@ -257,7 +259,7 @@
             :key="i"
             class="option-btn"
             type="button"
-            :disabled="answerBusy || questionResult !== null"
+            :disabled="answerBusy || questionResult !== null || answerLeft === 0"
             @click="answer(i)"
           >
             <span class="option-letter">{{ optionLetter(i) }}</span>
@@ -311,7 +313,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import MenuToggle from '@/components/MenuToggle.vue';
 import { api } from '@/lib/api';
@@ -356,6 +358,7 @@ const review = ref<ReviewItem[]>([]);
 const finalStats = ref<UnoFinalStats | null>(null);
 const colorPickerCard = ref<UnoCard | null>(null);
 const toasts = ref<Toast[]>([]);
+const brokenAvatars = reactive(new Set<string>());
 
 let socket: GameSocket | null = null;
 let ticker: number | null = null;
@@ -376,6 +379,27 @@ const winnerName = computed(() => {
 const rankedPlayers = computed(() =>
   [...playablePlayers.value].sort((a, b) => a.handCount - b.handCount),
 );
+
+const opponents = computed(() => playablePlayers.value.filter((p) => p.id !== you.value));
+
+const seatOrder = computed<string[]>(() => {
+  const n = playablePlayers.value.length;
+  const iAmPlayer = playablePlayers.value.some((p) => p.id === you.value);
+  if (iAmPlayer) {
+    if (n <= 2) return ['top'];
+    if (n === 3) return ['top', 'right'];
+    return ['top', 'right', 'left'];
+  }
+  if (n <= 1) return ['top'];
+  if (n === 2) return ['top', 'bottom'];
+  if (n === 3) return ['top', 'right', 'left'];
+  return ['top', 'right', 'bottom', 'left'];
+});
+
+function seatFor(id: string): string {
+  const index = opponents.value.findIndex((p) => p.id === id);
+  return seatOrder.value[index] ?? 'top';
+}
 
 const legalIds = computed(() => {
   if (!state.value) return [] as string[];
@@ -812,114 +836,264 @@ void UNO_COLORS;
   background: var(--secondary-container);
 }
 
-.turn-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--secondary-container);
-  border: 2px solid transparent;
-}
-
-.turn-bar.my-turn {
-  border-color: var(--accent-color);
-  box-shadow: 0 0 0 3px var(--accent-glow, rgba(103, 80, 164, 0.18));
-}
-
-.turn-bar.waiting {
-  opacity: 0.85;
-}
-
-.turn-info {
-  display: flex;
+/* ── Mesa de juego ── */
+.uno-table-card {
+  padding: 12px;
   gap: 10px;
-  align-items: baseline;
-  flex-wrap: wrap;
 }
 
-.timer {
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--glass-bg);
+.uno-table {
+  position: relative;
+  width: 100%;
+  min-height: 640px;
+  border-radius: 26px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 2px, rgba(255, 255, 255, 0.02) 2px 5px),
+    radial-gradient(ellipse at 50% 40%, #5a3820 0%, #3a2414 55%, #241609 100%);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55);
+  isolation: isolate;
 }
 
-.direction {
-  font-size: 1.5rem;
-  font-weight: 700;
+.table-surface {
+  position: absolute;
+  inset: 6% 4% 9% 4%;
+  z-index: 0;
+  border-radius: 50% / 46%;
+  background: radial-gradient(ellipse at 50% 30%, #ef3540 0%, #cf1d2a 45%, #9f101b 100%);
+  box-shadow:
+    inset 0 0 0 5px #f0d49a,
+    inset 0 0 0 11px #a97a2b,
+    inset 0 18px 44px rgba(0, 0, 0, 0.28),
+    0 14px 40px rgba(0, 0, 0, 0.5);
 }
 
-.rivals {
+.table-surface::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.table-hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 6;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
+  max-width: 45%;
 }
 
-.rival {
+.hud-chip {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  white-space: nowrap;
+}
+
+.hud-dir { font-size: 0.9rem; }
+.hud-question { background: var(--accent-color); }
+
+.seat {
+  position: absolute;
+  z-index: 3;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  min-width: 120px;
+  align-items: center;
+  gap: 4px;
 }
 
-.rival.active {
-  border-color: var(--accent-color);
-  background: var(--secondary-container);
+.seat--top { top: 10px; left: 50%; transform: translateX(-50%); }
+.seat--left { left: 8px; top: 50%; transform: translateY(-50%); }
+.seat--right { right: 8px; top: 50%; transform: translateY(-50%); }
+.seat--bottom { left: 50%; bottom: 10px; transform: translateX(-50%); }
+
+.seat-avatar {
+  position: relative;
+  z-index: 0;
+  width: 58px;
+  height: 58px;
+  margin-bottom: -26px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--accent-gradient);
+  color: #fff;
+  font-weight: 800;
+  border: 3px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
 }
 
-.rival.offline {
-  opacity: 0.55;
+.seat-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.rival-name {
-  font-weight: 600;
-  font-size: 0.9rem;
+.seat-initials { font-size: 1rem; }
+
+.seat.active .seat-avatar {
+  border-color: #ffd54f;
+  box-shadow: 0 0 0 3px rgba(255, 213, 79, 0.55), 0 0 18px rgba(255, 213, 79, 0.8);
 }
 
-.rival-cards {
+.seat.offline { opacity: 0.55; }
+
+.turn-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #43a047;
+  border: 2px solid #fff;
+  animation: uno-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes uno-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+}
+
+.seat-cards {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 6px;
-  color: var(--text-secondary);
+  justify-content: center;
+  padding: 4px 8px 0;
 }
 
-.mini-back {
-  width: 22px;
-  height: 30px;
-  border-radius: 4px;
+.card-back {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 66px;
+  margin-left: -28px;
+  border-radius: 6px;
   background: url('/cards/atras.jpg') center / cover no-repeat;
-  border: 1px solid rgba(0, 0, 0, 0.25);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.35);
 }
 
-.mini-count {
-  font-size: 0.85rem;
-  font-weight: 700;
-}
+.card-back:first-child { margin-left: 0; }
 
-.penalty-badge {
-  font-size: 0.68rem;
+.card-back--count {
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
   font-weight: 800;
-  padding: 1px 7px;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url('/cards/atras.jpg') center / cover no-repeat;
+}
+
+.seat--left .seat-cards,
+.seat--right .seat-cards {
+  flex-direction: column;
+  padding: 8px 0 0;
+}
+
+.seat--left .card-back,
+.seat--right .card-back {
+  margin-left: 0;
+  margin-top: -52px;
+}
+
+.seat--left .card-back:first-child,
+.seat--right .card-back:first-child {
+  margin-top: 0;
+}
+
+.seat-name {
+  position: relative;
+  z-index: 2;
+  max-width: 140px;
+  padding: 1px 8px;
   border-radius: 999px;
-  background: rgba(179, 38, 30, 0.14);
-  color: var(--bad);
-  border: 1px solid rgba(179, 38, 30, 0.35);
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seat-penalty {
+  margin-left: 4px;
+  color: #ffb4ab;
+}
+
+.seat-empty {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.7rem;
+  font-weight: 700;
 }
 
 .table-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  transform: translate(-50%, -50%);
   display: flex;
-  gap: 28px;
-  justify-content: center;
-  align-items: flex-end;
+  align-items: center;
+  gap: 24px;
+}
+
+.me-seat {
+  left: 50%;
+  bottom: 4px;
+  width: min(94%, 780px);
+  transform: translateX(-50%);
+  z-index: 4;
+  gap: 2px;
+}
+
+.me-label {
+  display: flex;
   flex-wrap: wrap;
-  padding: 12px 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.turn-text {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: #2e7d32;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.turn-timer {
+  margin-left: auto;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--secondary-container);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--secondary-container);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .pile {
@@ -930,10 +1104,12 @@ void UNO_COLORS;
 }
 
 .pile-label {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--text-secondary);
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
 .deck-card {
@@ -1069,16 +1245,25 @@ void UNO_COLORS;
 
 .hand {
   display: flex;
-  gap: 8px;
+  flex-wrap: nowrap;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
   overflow-x: auto;
-  padding: 8px 2px 14px;
+  overflow-y: visible;
+  padding: 6px 10px 12px;
 }
 
 .hand-card {
   flex: 0 0 auto;
+  width: 68px;
+  height: 98px;
+  margin-left: -20px;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
 }
+
+.hand-card:first-child { margin-left: 0; }
 
 .hand-card.legal {
   box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--accent-color), 0 8px 16px rgba(0, 0, 0, 0.2);
@@ -1100,6 +1285,7 @@ void UNO_COLORS;
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+  align-items: center;
 }
 
 .player-list {
@@ -1437,7 +1623,19 @@ void UNO_COLORS;
 .small { font-size: 0.85rem; }
 
 @media (max-width: 560px) {
-  .table-center { gap: 16px; }
+  .uno-table { min-height: 560px; }
+  .table-center { gap: 14px; }
+  .deck-card { width: 62px; height: 90px; }
+  .discard { width: 70px; height: 102px; }
+  .seat-avatar { width: 48px; height: 48px; margin-bottom: -22px; }
+  .card-back { width: 36px; height: 52px; margin-left: -22px; }
+  .seat--left .card-back,
+  .seat--right .card-back { margin-left: 0; margin-top: -40px; }
+  .seat-name { max-width: 96px; font-size: 0.66rem; }
+  .hand-card { width: 54px; height: 78px; margin-left: -16px; }
+  .hand-card:first-child { margin-left: 0; }
+  .table-hud { max-width: 60%; }
+  .hud-chip { font-size: 0.64rem; padding: 2px 8px; }
   .top-actions { width: 100%; }
   .question-overlay { padding: 10px; }
   .question-card { padding: 18px 14px 16px; border-radius: 16px; }

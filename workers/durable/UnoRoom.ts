@@ -15,6 +15,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { recordConceptErrors } from '../lib/concept-errors';
 import { recordTaskModeResult } from '../lib/task-progress';
 import {
+  ANSWER_FEEDBACK_SECONDS,
   ANSWER_SECONDS,
   DEFAULT_CONFIG,
   HAND_SIZE,
@@ -118,6 +119,7 @@ export function publicState(state: UnoState) {
       id: `p${i}`,
       nickname: p.nickname,
       role: p.role,
+      avatarUrl: `/api/user/avatar/${encodeURIComponent(p.dni)}`,
       teamId: p.teamId,
       seat: p.seat,
       ready: p.ready,
@@ -180,9 +182,13 @@ export class UnoRoom extends DurableObject<Env> {
   }
 
   private ensureAlarm(state: UnoState) {
+    const questionDeadline =
+      state.questionEvent?.resolveAt ??
+      state.questionDeadline ??
+      Date.now() + QUESTION_SECONDS * 1000;
     const deadline =
       state.status === 'question'
-        ? state.questionDeadline ?? Date.now() + QUESTION_SECONDS * 1000
+        ? questionDeadline
         : state.turnDeadline ?? Date.now() + state.turnSeconds * 1000;
     this.ctx.storage.setAlarm(deadline);
   }
@@ -892,7 +898,7 @@ export class UnoRoom extends DurableObject<Env> {
     }
   ) {
     const deadline = Date.now() + QUESTION_SECONDS * 1000;
-    state.questionEvent = { ...event, deadline };
+    state.questionEvent = { ...event, deadline, answerAt: {}, resolveAt: null };
     state.pendingQuestions = {};
     state.answers = {};
     state.questionDeadline = deadline;
@@ -961,11 +967,15 @@ export class UnoRoom extends DurableObject<Env> {
     const question = state.pendingQuestions[dni];
     if (!question || question.id !== id) return this.sendError(dni, state, 'not_your_question');
     if (state.answers[dni] !== undefined) return this.sendError(dni, state, 'already_answered');
+    if (state.questionDeadline && Date.now() > state.questionDeadline) {
+      return this.sendError(dni, state, 'question_timeout');
+    }
     if (!Number.isInteger(choice) || choice < 0 || choice > 3) {
       return this.sendError(dni, state, 'bad_choice');
     }
 
     state.answers[dni] = choice;
+    (event.answerAt ??= {})[dni] = Date.now();
     const player = state.players.find((p) => p.dni === dni);
     const correct = choice === question.answer;
     if (player) {
@@ -998,8 +1008,29 @@ export class UnoRoom extends DurableObject<Env> {
     this.broadcastRoomState(state);
 
     if (event.targets.every((target) => state.answers[target] !== undefined)) {
-      this.resolveQuestionEvent(state);
+      this.scheduleQuestionResolve(state);
     }
+  }
+
+  /**
+   * Mantiene visible el resultado al menos ANSWER_FEEDBACK_SECONDS tras la
+   * última respuesta antes de cerrar la fase de preguntas (servidor autoritativo).
+   */
+  private scheduleQuestionResolve(state: UnoState) {
+    const event = state.questionEvent;
+    if (!event) return;
+    const now = Date.now();
+    const answeredTimes = Object.values(event.answerAt ?? {});
+    const lastAnswer = answeredTimes.length ? Math.max(...answeredTimes) : now;
+    const resolveAt = lastAnswer + ANSWER_FEEDBACK_SECONDS * 1000;
+    if (resolveAt <= now) {
+      this.resolveQuestionEvent(state);
+      return;
+    }
+    event.resolveAt = resolveAt;
+    this.saveState(state);
+    this.ensureAlarm(state);
+    this.broadcastRoomState(state);
   }
 
   private resolveQuestionEvent(state: UnoState) {
@@ -1177,7 +1208,24 @@ export class UnoRoom extends DurableObject<Env> {
     if (!state || state.status === 'lobby' || state.status === 'finished') return;
 
     if (state.status === 'question') {
-      if (state.questionDeadline && Date.now() >= state.questionDeadline) {
+      const now = Date.now();
+      const event = state.questionEvent;
+      if (event?.resolveAt && now >= event.resolveAt) {
+        this.resolveQuestionEvent(state);
+        return;
+      }
+      if (state.questionDeadline && now >= state.questionDeadline) {
+        // Si alguien respondió hace menos de 5 s, se extiende la fase para que
+        // alcance a ver el resultado; las respuestas tardías ya no se aceptan.
+        const answeredTimes = Object.values(event?.answerAt ?? {});
+        const lastAnswer = answeredTimes.length ? Math.max(...answeredTimes) : 0;
+        const keepOpenUntil = lastAnswer + ANSWER_FEEDBACK_SECONDS * 1000;
+        if (lastAnswer && keepOpenUntil > now) {
+          if (event) event.resolveAt = keepOpenUntil;
+          this.saveState(state);
+          this.ensureAlarm(state);
+          return;
+        }
         this.broadcast({ type: 'error', seq: state.seq, code: 'question_timeout' });
         this.resolveQuestionEvent(state);
       } else {

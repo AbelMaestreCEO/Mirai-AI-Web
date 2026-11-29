@@ -142,6 +142,8 @@ export interface UnoPlayer {
   points: number;
   answered: boolean;
   roundWins: number;
+  /** URL del avatar de perfil (404 si no tiene; el cliente cae a iniciales). */
+  avatarUrl?: string | null;
   /** Puntos de porcentaje restados a la nota por fallar la carta "?". */
   penalty: number;
 }

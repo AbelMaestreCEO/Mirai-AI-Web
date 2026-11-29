@@ -1410,9 +1410,9 @@
     "semantic_hash": ""
   },
   "frontend/src/lib/game.ts": {
-    "mtime": 1795612585.4224234,
-    "seen": 1795612916.4511938,
-    "ast_hash": "41022618dbff399bdc45cffa06563b0e",
+    "mtime": 1795913197.8738832,
+    "seen": 1795913465.1275795,
+    "ast_hash": "9a7ad947541042eef1a6a2aa2448d616",
     "semantic_hash": ""
   },
   "frontend/src/pages/GameLobbyPage.vue": {
@@ -1584,21 +1584,21 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/UnoRoomPage.vue": {
-    "mtime": 1795612653.3180735,
-    "seen": 1795612916.4561958,
-    "ast_hash": "8f0976885751f58383e5a7a16bf8ca7e",
+    "mtime": 1795913396.7803001,
+    "seen": 1795913465.1398244,
+    "ast_hash": "befa7a531f2c885a955f5b72f5ca5921",
     "semantic_hash": ""
   },
   "workers/durable/UnoRoom.ts": {
-    "mtime": 1795612946.3246589,
-    "seen": 1795612975.588765,
-    "ast_hash": "5ab2aa6be329432a955a3776d52fc90a",
+    "mtime": 1795913298.1747391,
+    "seen": 1795913465.14321,
+    "ast_hash": "242f166461fcb98e3f2af0cc00d46718",
     "semantic_hash": ""
   },
   "workers/lib/uno-engine.ts": {
-    "mtime": 1795547409.5837848,
-    "seen": 1795547448.5984092,
-    "ast_hash": "840f50ff54ebf55d46a7cc3ffb381b4c",
+    "mtime": 1795913160.757595,
+    "seen": 1795913465.147656,
+    "ast_hash": "aff55f222dec131bd77943d1286d110f",
     "semantic_hash": ""
   },
   "uno-like.md": {
@@ -2217,6 +2217,12 @@
     "mtime": 1795547053.3189874,
     "seen": 1795547448.6110976,
     "ast_hash": "d548811f3b42c68bfa5d186e2837a9b0",
+    "semantic_hash": ""
+  },
+  "carta-uno/mesa.jpg": {
+    "mtime": 1795912688.3140242,
+    "seen": 1795913465.1712916,
+    "ast_hash": "a45fb83298d3d237bdaf85cf0ee6948d",
     "semantic_hash": ""
   }
 }

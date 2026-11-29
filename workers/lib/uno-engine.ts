@@ -57,6 +57,10 @@ export interface QuestionEvent {
   drawCount: 0 | 1 | 2 | 4;
   difficulty: UnoDifficulty;
   deadline: number;
+  /** Momento (ms) en que cada objetivo respondió. */
+  answerAt?: Record<string, number>;
+  /** Momento (ms) en que se cierra la fase tras mostrar el resultado. */
+  resolveAt?: number | null;
 }
 
 export interface ReviewItem {
@@ -135,6 +139,8 @@ export const DEFAULT_CONFIG: UnoConfig = {
 };
 
 export const ANSWER_SECONDS = 30;
+/** Segundos que se mantiene el resultado de una pregunta antes de continuar. */
+export const ANSWER_FEEDBACK_SECONDS = 5;
 export const HAND_SIZE = 7;
 /** Porcentaje de nota que resta fallar la carta "?" (pregunta intermedia). */
 export const QUESTION_CARD_PENALTY = 5;
