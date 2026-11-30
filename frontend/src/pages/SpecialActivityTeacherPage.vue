@@ -4,7 +4,7 @@
     <div class="header-title">Actividad Especial · Docente</div>
   </header>
 
-  <main class="courses-container">
+  <main class="courses-container sa-page" style="max-width: none;">
     <div v-if="state === 'loading'" class="empty-state">
       <span class="empty-state-icon">⏳</span>
       <h3>Cargando actividad…</h3>
@@ -290,15 +290,16 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.sa-page { padding-top: 16px; padding-bottom: 28px; }
 .sa-shell {
   --sa-ok: #10b981;
   --sa-bad: #ef4444;
-  margin: 0 20px 60px;
-  padding: 24px;
-  border: 1px solid var(--glass-border);
-  border-radius: 18px;
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
+  margin: 0 0 24px;
+  padding: 0 4px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   animation: sa-fade-in 0.4s var(--ease-smooth, ease) both;
 }
 .sa-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
@@ -321,37 +322,37 @@ onUnmounted(() => {
   border-color: color-mix(in srgb, var(--sa-ok) 32%, transparent);
 }
 .sa-status.is-finished { color: var(--text-secondary); background: var(--secondary-container); border-color: var(--glass-border); }
-.sa-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+.sa-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: stretch; }
 .sa-stage {
-  min-height: 460px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 14px;
-  padding: 22px;
+  min-height: calc(100vh - 230px);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0 0 8px;
   display: flex;
   flex-direction: column;
   animation: sa-rise 0.4s var(--ease-smooth, ease) both;
 }
-.sa-progress-track { height: 10px; border-radius: 999px; background: var(--secondary-container); overflow: hidden; }
+.sa-progress-track { height: 12px; border-radius: 999px; background: var(--secondary-container); overflow: hidden; }
 .sa-progress-fill {
   height: 100%;
   background: var(--accent-gradient);
   transition: width 0.35s var(--ease-smooth, ease);
 }
-.sa-progress-meta { display: flex; justify-content: space-between; margin: 8px 0 18px; font-size: .85rem; color: var(--text-secondary); }
+.sa-progress-meta { display: flex; justify-content: space-between; margin: 10px 0 22px; font-size: .9rem; color: var(--text-secondary); }
 .sa-question { animation: sa-rise 0.35s var(--ease-smooth, ease) both; }
-.sa-question-label { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-color); margin-bottom: 8px; }
-.sa-question-text { font-size: clamp(1.4rem, 3.2vw, 2.6rem); line-height: 1.2; margin: 0 0 22px; color: var(--text-primary); }
-.sa-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.sa-question-label { font-size: .85rem; text-transform: uppercase; letter-spacing: .1em; color: var(--accent-color); margin-bottom: 10px; }
+.sa-question-text { font-size: clamp(1.9rem, 4.4vw, 3.8rem); font-weight: 700; line-height: 1.15; margin: 0 0 30px; color: var(--text-primary); max-width: 28ch; }
+.sa-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .sa-option {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 18px;
-  border-radius: 14px;
+  gap: 16px;
+  padding: 26px 22px;
+  border-radius: 16px;
   border: 2px solid var(--glass-border);
   background: var(--glass-bg);
-  font-size: clamp(1rem, 1.6vw, 1.35rem);
+  font-size: clamp(1.15rem, 1.9vw, 1.7rem);
   transition: transform 0.18s var(--ease-smooth, ease), border-color 0.18s ease, opacity 0.18s ease;
   animation: sa-rise 0.35s var(--ease-smooth, ease) both;
 }
@@ -365,38 +366,41 @@ onUnmounted(() => {
 }
 .sa-option.dim { opacity: .5; }
 .sa-option-letter {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   border-radius: 50%;
   background: var(--accent-gradient);
   color: #fff;
   display: grid;
   place-items: center;
+  font-size: 1.1rem;
   font-weight: 800;
 }
 .sa-option-text { flex: 1; }
-.sa-option-tag { font-size: .72rem; font-weight: 800; color: color-mix(in srgb, var(--sa-ok) 70%, var(--text-primary)); text-transform: uppercase; }
+.sa-option-tag { font-size: .78rem; font-weight: 800; color: color-mix(in srgb, var(--sa-ok) 70%, var(--text-primary)); text-transform: uppercase; }
 .sa-explanation {
-  margin-top: 16px;
-  padding: 14px 16px;
+  margin-top: 18px;
+  padding: 16px 18px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--accent-color) 10%, var(--glass-bg));
   border: 1px solid color-mix(in srgb, var(--accent-color) 22%, transparent);
   color: var(--text-primary);
+  font-size: 1.02rem;
   animation: sa-rise 0.3s var(--ease-smooth, ease) both;
 }
 .sa-controls {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
-  gap: 12px;
-  margin-top: 24px;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 28px;
 }
-.sa-ctrl-left { justify-self: start; }
-.sa-ctrl-center { justify-self: center; }
-.sa-ctrl-right { justify-self: end; }
-.sa-big-btn { font-size: 1rem; padding: 14px 22px; }
+.sa-ctrl-left,
+.sa-ctrl-center,
+.sa-ctrl-right { justify-self: stretch; width: 100%; }
+.sa-big-btn { width: 100%; font-size: 1.02rem; padding: 16px 20px; min-height: 52px; }
 .sa-hint { margin-top: 10px; font-size: .82rem; color: var(--text-secondary); }
 .sa-wait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; animation: sa-fade-in 0.4s ease both; }
 .sa-wait-icon { font-size: 3rem; animation: sa-float 3.2s ease-in-out infinite; }
@@ -453,9 +457,12 @@ onUnmounted(() => {
   .sa-options { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
-  .sa-shell { margin: 0 10px 40px; padding: 16px; }
-  .sa-stage { padding: 16px; min-height: auto; }
-  .sa-controls { grid-template-columns: 1fr; }
+  .sa-shell { margin: 0 0 24px; padding: 0; }
+  .sa-stage { padding: 0 0 8px; min-height: auto; }
+  .sa-question-text { font-size: clamp(1.5rem, 8vw, 2.4rem); max-width: none; }
+  .sa-options { gap: 12px; }
+  .sa-option { padding: 18px 16px; }
+  .sa-controls { grid-template-columns: 1fr; padding-top: 20px; }
   .sa-ctrl-left, .sa-ctrl-center, .sa-ctrl-right { justify-self: stretch; }
   .sa-big-btn { width: 100%; }
 }
