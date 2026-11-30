@@ -414,15 +414,15 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/ClassroomDetailsPage.vue": {
-    "mtime": 1795999210.387889,
-    "seen": 1795999341.73892,
-    "ast_hash": "d33f8494ce500990d0b148a2ef9a1658",
+    "mtime": 1795999826.2709153,
+    "seen": 1795999868.5677469,
+    "ast_hash": "656e39467af461782253ed70047ac311",
     "semantic_hash": ""
   },
   "frontend/src/pages/ClassroomPage.vue": {
-    "mtime": 1795999243.496443,
-    "seen": 1795999341.7389212,
-    "ast_hash": "c5c9ec3002274b117cd14b67150a3aa4",
+    "mtime": 1795999810.5869598,
+    "seen": 1795999868.5677485,
+    "ast_hash": "0e2347476fdcd18dfb9ba30594ba872e",
     "semantic_hash": ""
   },
   "frontend/src/pages/CodePage.vue": {
@@ -612,8 +612,8 @@
     "semantic_hash": ""
   },
   "public/sw.js": {
-    "mtime": 1795999277.9815898,
-    "seen": 1795999341.7428193,
+    "mtime": 1795999853.9124038,
+    "seen": 1795999868.5706604,
     "ast_hash": "7e26575ca482ae0aa2600fe056e9ee1e",
     "semantic_hash": "7e26575ca482ae0aa2600fe056e9ee1e"
   },
@@ -2226,21 +2226,21 @@
     "semantic_hash": ""
   },
   "frontend/src/components/SpecialActivitiesPanel.vue": {
-    "mtime": 1795999169.3424096,
-    "seen": 1795999341.7349055,
-    "ast_hash": "7b1081006090a7b4ba9f6822e659f237",
+    "mtime": 1795999804.6561031,
+    "seen": 1795999868.5644763,
+    "ast_hash": "ea04f8ea11d5fd2b2399842b57bc0356",
     "semantic_hash": ""
   },
   "frontend/src/pages/SpecialActivityStudentPage.vue": {
-    "mtime": 1795999154.808892,
-    "seen": 1795999341.7419987,
-    "ast_hash": "6a5b084a6ad0839fd1e60decd67b0ef1",
+    "mtime": 1795999789.523947,
+    "seen": 1795999868.5698001,
+    "ast_hash": "f66115f34ef96af6a8aa97637573dbf4",
     "semantic_hash": ""
   },
   "frontend/src/pages/SpecialActivityTeacherPage.vue": {
-    "mtime": 1795999129.7358894,
-    "seen": 1795999341.742,
-    "ast_hash": "692afa60027197e001e303f6409feff4",
+    "mtime": 1795999766.6839957,
+    "seen": 1795999868.569802,
+    "ast_hash": "feb41c6f5e4fddadddec0ac0eb45ba5d",
     "semantic_hash": ""
   },
   "workers/routes/special-activity.ts": {

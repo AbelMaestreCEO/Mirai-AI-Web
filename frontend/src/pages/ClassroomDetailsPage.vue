@@ -2082,13 +2082,15 @@ async function confirmEvaluation() {
   flex-wrap: wrap;
   padding: 18px 20px;
   border-radius: 14px;
-  border: 1px solid var(--primary-color);
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(14, 165, 233, 0.1));
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  border: 1px solid color-mix(in srgb, var(--accent-color) 40%, transparent);
+  background: color-mix(in srgb, var(--accent-color) 11%, var(--glass-bg));
+  box-shadow: var(--glass-shadow);
+  animation: specialCardRise 0.35s var(--ease-smooth, ease) both;
 }
 :where(body[data-page="classroom_details"]) .special-activity-icon {
   font-size: 2rem;
   line-height: 1;
+  animation: specialCardFloat 3.2s ease-in-out infinite;
 }
 :where(body[data-page="classroom_details"]) .special-activity-info {
   flex: 1;
@@ -2123,6 +2125,24 @@ async function confirmEvaluation() {
   }
   :where(body[data-page="classroom_details"]) .special-activity-btn {
     width: 100%;
+  }
+}
+@keyframes specialCardRise {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes specialCardFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -4px, 0); }
+}
+:where(body[data-page="classroom_details"]) .reduce-motion .special-activity-card,
+:where(body[data-page="classroom_details"]) .reduce-motion .special-activity-icon {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(body[data-page="classroom_details"]) .special-activity-card,
+  :where(body[data-page="classroom_details"]) .special-activity-icon {
+    animation: none;
   }
 }
 </style>

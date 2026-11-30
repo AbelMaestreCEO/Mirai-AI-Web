@@ -247,13 +247,15 @@ watch(() => props.sectionId, () => {
 </script>
 
 <style scoped>
-.sa-panel { padding: 0 20px 60px; }
+.sa-panel { --sa-ok: #10b981; padding: 0 20px 60px; }
 .sa-form {
   border: 1px solid var(--glass-border);
   border-radius: 14px;
   padding: 20px;
   background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
   margin-bottom: 24px;
+  animation: sat-rise 0.35s var(--ease-smooth, ease) both;
 }
 .sa-form .form-row { display: flex; gap: 16px; flex-wrap: wrap; }
 .sa-form .form-group { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 6px; }
@@ -261,6 +263,11 @@ watch(() => props.sectionId, () => {
 .sa-form input, .sa-form select {
   padding: 10px 12px; border-radius: 10px; border: 1px solid var(--glass-border);
   background: var(--glass-bg); color: var(--text-primary);
+  transition: border-color 0.18s ease;
+}
+.sa-form input:focus, .sa-form select:focus {
+  border-color: var(--accent-color);
+  outline: none;
 }
 .sa-check-group { justify-content: flex-end; }
 .sa-check { display: flex; align-items: center; gap: 8px; font-weight: 500; }
@@ -269,18 +276,49 @@ watch(() => props.sectionId, () => {
 .sa-muted { color: var(--text-secondary); font-size: .9rem; }
 .sa-list-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
 .sa-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-.sa-card { border: 1px solid var(--glass-border); border-radius: 14px; padding: 16px; background: var(--glass-bg); }
+.sa-card {
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 16px;
+  background: var(--glass-bg);
+  transition: transform 0.18s var(--ease-smooth, ease), border-color 0.18s ease;
+  animation: sat-rise 0.35s var(--ease-smooth, ease) both;
+}
+.sa-card:hover { transform: translate3d(0, -2px, 0); border-color: color-mix(in srgb, var(--accent-color) 40%, var(--glass-border)); }
 .sa-card-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
 .sa-card-head h4 { margin: 0 0 4px; color: var(--text-primary); }
 .sa-card-meta { font-size: .8rem; color: var(--text-secondary); }
-.sa-badge { font-size: .7rem; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: var(--secondary-container); white-space: nowrap; }
-.sa-badge.is-open { color: #b45309; }
-.sa-badge.is-running { color: #047857; }
-.sa-badge.is-finished { color: var(--text-secondary); }
+.sa-badge {
+  font-size: .7rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--accent-color);
+  background: color-mix(in srgb, var(--accent-color) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-color) 28%, transparent);
+}
+.sa-badge.is-running {
+  color: color-mix(in srgb, var(--sa-ok) 70%, var(--text-primary));
+  background: color-mix(in srgb, var(--sa-ok) 15%, transparent);
+  border-color: color-mix(in srgb, var(--sa-ok) 30%, transparent);
+}
+.sa-badge.is-finished { color: var(--text-secondary); background: var(--secondary-container); border-color: var(--glass-border); }
 .sa-card-participants { font-size: .82rem; color: var(--text-secondary); margin: 10px 0; }
 .sa-card-actions { display: flex; gap: 8px; }
 .sa-card-actions .btn-primary, .sa-card-actions .btn-secondary { flex: 1; }
+@keyframes sat-rise {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
 @media (max-width: 640px) {
   .sa-panel { padding: 0 10px 40px; }
+}
+:global(.reduce-motion) .sa-form,
+:global(.reduce-motion) .sa-card {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sa-form, .sa-card { animation: none !important; }
 }
 </style>

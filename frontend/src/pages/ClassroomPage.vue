@@ -882,9 +882,10 @@ onMounted(async () => {
   letter-spacing: 0.02em;
   padding: 4px 9px;
   border-radius: 999px;
-  color: #7c2d12;
-  background: linear-gradient(135deg, #fde68a, #fca5a5);
-  animation: specialPulse 1.8s ease-in-out infinite;
+  color: var(--accent-color);
+  background: color-mix(in srgb, var(--accent-color) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-color) 30%, transparent);
+  animation: specialPulse 2.4s ease-in-out infinite;
 }
 :where(body[data-page="classroom"]) .special-class-badge {
   margin-top: 10px;
@@ -902,12 +903,29 @@ onMounted(async () => {
   border-radius: 12px;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #7c2d12;
-  border: 1px solid #fdba74;
-  background: linear-gradient(135deg, rgba(253, 230, 138, 0.5), rgba(252, 165, 165, 0.35));
+  color: var(--accent-color);
+  border: 1px solid color-mix(in srgb, var(--accent-color) 30%, transparent);
+  background: color-mix(in srgb, var(--accent-color) 10%, var(--glass-bg));
+  animation: specialRise 0.35s var(--ease-smooth, ease) both;
 }
 @keyframes specialPulse {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.65; }
+  50% { opacity: 0.6; }
+}
+@keyframes specialRise {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+:where(body[data-page="classroom"]) .reduce-motion .special-class-badge,
+:where(body[data-page="classroom"]) .reduce-motion .special-task-badge,
+:where(body[data-page="classroom"]) .reduce-motion .special-class-banner {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(body[data-page="classroom"]) .special-class-badge,
+  :where(body[data-page="classroom"]) .special-task-badge,
+  :where(body[data-page="classroom"]) .special-class-banner {
+    animation: none;
+  }
 }
 </style>
