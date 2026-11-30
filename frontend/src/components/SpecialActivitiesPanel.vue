@@ -31,10 +31,13 @@
             <label>Tarea enlazada *</label>
             <select v-model="form.assignmentId" required>
               <option value="">Selecciona una tarea…</option>
-              <option v-for="task in assignmentOptions" :key="task.id" :value="String(task.id)">
+              <option v-for="task in compatibleOptions" :key="task.id" :value="String(task.id)">
                 {{ task.title }} ({{ task.max_score }} pts)
               </option>
             </select>
+            <small v-if="!compatibleOptions.length" class="sa-help">
+              No hay tareas de esta sección ni del curso. Crea una tarea sin sección o para esta sección.
+            </small>
           </div>
         </div>
 
@@ -124,7 +127,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { api, errorMessage } from '@/lib/api';
 
@@ -132,6 +135,7 @@ interface AssignmentOption {
   id: string | number;
   title: string;
   max_score?: number | string | null;
+  section_id?: string | number | null;
 }
 
 interface ActivityItem {
@@ -169,6 +173,16 @@ const form = reactive({
   isGraded: true,
   points: 20,
 });
+
+// Solo tareas compatibles con la sección actual: las de todo el curso
+// (sin sección) o las creadas para esta misma sección. Evita el 400 del
+// backend cuando se elige una tarea que pertenece a otra sección.
+const compatibleOptions = computed(() =>
+  props.assignmentOptions.filter((task) => {
+    const taskSection = task.section_id == null ? '' : String(task.section_id);
+    return !taskSection || taskSection === props.sectionId;
+  }),
+);
 
 function statusLabel(status: string): string {
   if (status === 'open') return 'Sala abierta';
@@ -244,6 +258,12 @@ watch(() => props.sectionId, () => {
   form.assignmentId = '';
   void load();
 }, { immediate: true });
+
+watch(compatibleOptions, (options) => {
+  if (form.assignmentId && !options.some((task) => String(task.id) === form.assignmentId)) {
+    form.assignmentId = '';
+  }
+});
 </script>
 
 <style scoped>

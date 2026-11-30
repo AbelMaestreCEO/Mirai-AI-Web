@@ -2226,9 +2226,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/SpecialActivitiesPanel.vue": {
-    "mtime": 1795999804.6561031,
-    "seen": 1795999868.5644763,
-    "ast_hash": "ea04f8ea11d5fd2b2399842b57bc0356",
+    "mtime": 1796078726.098704,
+    "seen": 1796078803.2542825,
+    "ast_hash": "48ff806822b23ddea6d6f3a2eaae4d18",
     "semantic_hash": ""
   },
   "frontend/src/pages/SpecialActivityStudentPage.vue": {
