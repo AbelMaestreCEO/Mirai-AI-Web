@@ -19,6 +19,7 @@ import { handleServeAudio, handleTranscribeAudio, handleUploadUserAudio } from '
 import { handleChat } from './routes/chat';
 import { handleClassroomApi } from './routes/classroom';
 import { handleGameApi } from './routes/game';
+import { handleSpecialActivityApi } from './routes/special-activity';
 import {
   handleCodeChatCreate,
   handleCodeChatDelete,
@@ -306,6 +307,10 @@ export async function handleApiRequest(request: Request, env: Env, ctx: Executio
     // ── MULTIJUGADOR: lobby REST y WebSocket de la sala (GameRoom) ──
     const gameResponse = await handleGameApi(request, env, url, path, corsHeaders);
     if (gameResponse) return gameResponse;
+
+    // ── ACTIVIDADES ESPECIALES (quiz en vivo presencial) ────────────
+    const specialResponse = await handleSpecialActivityApi(request, env, url, path, corsHeaders);
+    if (specialResponse) return specialResponse;
 
     // ── AULA, CURSOS Y ASISTENCIA (workers/classroom.ts) ────────────
     const classroomResponse = await handleClassroomApi(request, env, url, path, corsHeaders);

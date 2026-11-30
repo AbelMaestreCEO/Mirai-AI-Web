@@ -130,6 +130,21 @@
           <p id="task-description" class="task-desc-text">{{ assignment.description || 'Sin descripción' }}</p>
         </div>
 
+        <!-- Actividad especial en vivo vinculada a esta tarea -->
+        <div v-if="specialActivity" class="special-activity-card" style="margin: 0 20px 24px;">
+          <div class="special-activity-icon">⚡</div>
+          <div class="special-activity-info">
+            <span class="special-activity-kicker">Actividad especial en curso</span>
+            <h2 class="special-activity-title">{{ specialActivity.title }}</h2>
+            <p class="special-activity-meta">
+              {{ specialActivity.mode === 'group' ? 'Grupal' : 'Individual' }}
+              · {{ specialActivity.question_count }} preguntas
+              · {{ specialActivity.is_graded ? `${specialActivity.points} pts` : 'Práctica formativa' }}
+            </p>
+          </div>
+          <a class="btn-primary special-activity-btn" :href="specialActivityLink">Entrar en actividad</a>
+        </div>
+
         <!-- Progreso de la tarea: 4 modos -->
         <div v-if="progress" class="task-progress-card" style="margin: 0 20px 24px; animation: cardFadeIn 0.5s cubic-bezier(0.05,0.7,0.1,1) 0.3s both;">
           <div class="task-progress-head">
@@ -737,6 +752,35 @@ const selectionDraft = ref<TaskMethod[]>([]);
 const savingModes = ref(false);
 const progressLoaded = ref(false);
 
+interface SpecialActivityInfo {
+  id: string;
+  title: string;
+  mode: 'individual' | 'group';
+  question_count: number;
+  points: number;
+  is_graded: boolean;
+  status: string;
+}
+
+const specialActivity = ref<SpecialActivityInfo | null>(null);
+const specialActivityLink = computed(() =>
+  specialActivity.value
+    ? `/special_activity/${encodeURIComponent(specialActivity.value.id)}`
+    : '',
+);
+
+async function loadSpecialActivity() {
+  if (!assignmentId.value) return;
+  try {
+    const { ok, data } = await api.get<{ activities?: SpecialActivityInfo[] }>(
+      `/api/special-activities/active?assignment_id=${encodeURIComponent(assignmentId.value)}`,
+    );
+    specialActivity.value = ok ? (data.activities?.[0] ?? null) : null;
+  } catch {
+    specialActivity.value = null;
+  }
+}
+
 const availableModes = computed<TaskMethod[]>(() => (progress.value?.enabled_modes ?? []) as TaskMethod[]);
 const selectedModes = computed<TaskMethod[]>(() => (progress.value?.selected_modes ?? []) as TaskMethod[]);
 const availableGroups = computed(() =>
@@ -1140,6 +1184,7 @@ async function load() {
     state.value = 'ready';
     retryUsed.value = Number(data.submission?.retry_used) === 1;
     await loadProgress();
+    await loadSpecialActivity();
   } catch (err) {
     error.value = err instanceof Error ? err.message : String(err);
     state.value = 'error';
@@ -2028,5 +2073,56 @@ async function confirmEvaluation() {
 
 :where(body[data-page="classroom_details"]) .task-mode-group-title + .task-methods-grid {
   margin-top: 0;
+}
+
+:where(body[data-page="classroom_details"]) .special-activity-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--primary-color);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(14, 165, 233, 0.1));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+:where(body[data-page="classroom_details"]) .special-activity-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+:where(body[data-page="classroom_details"]) .special-activity-info {
+  flex: 1;
+  min-width: 200px;
+}
+:where(body[data-page="classroom_details"]) .special-activity-kicker {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-color);
+  margin-bottom: 4px;
+}
+:where(body[data-page="classroom_details"]) .special-activity-title {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+  color: var(--text-primary);
+}
+:where(body[data-page="classroom_details"]) .special-activity-meta {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+:where(body[data-page="classroom_details"]) .special-activity-btn {
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  :where(body[data-page="classroom_details"]) .special-activity-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  :where(body[data-page="classroom_details"]) .special-activity-btn {
+    width: 100%;
+  }
 }
 </style>

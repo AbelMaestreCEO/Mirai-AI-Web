@@ -184,6 +184,20 @@ async function storeQuestions(
 }
 
 /**
+ * Genera un lote exacto de preguntas (1-15) para una actividad especial en
+ * vivo. No las guarda en el banco global: la actividad conserva su propio set.
+ */
+export async function generateSpecialQuestions(
+  env: Env,
+  topic: string,
+  count: number,
+): Promise<GeneratedQuestion[]> {
+  const total = Math.min(15, Math.max(1, Math.round(count)));
+  const batch = await generateBatch(env, topic, 'medium', total, new Set());
+  return batch.slice(0, total);
+}
+
+/**
  * Garantiza que la tarea tenga banco suficiente. Solo llama a la IA si falta.
  * Devuelve los totales disponibles; si la IA falla, devuelve lo que ya hubiera.
  */

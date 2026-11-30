@@ -58,6 +58,7 @@
               <span>✅ {{ classStats(cls).completed }} completadas</span>
               <span>📊 Promedio: {{ classStats(cls).avg }}</span>
             </div>
+            <span v-if="hasSpecialForClass(cls)" class="special-class-badge">⚡ Actividad especial en curso…</span>
             <button class="btn-primary class-open-btn" @click="selectedClass = cls.key">Abrir clase</button>
           </div>
         </div>
@@ -68,6 +69,9 @@
         <button class="back-btn" @click="selectedClass = null">← Volver a clases</button>
         <div class="class-heading">
           <h2>{{ currentClass?.course_title }}</h2>
+        </div>
+        <div v-if="currentClassHasSpecial" class="special-class-banner">
+          ⚡ Actividad especial en curso: entra a la tarea marcada para participar.
         </div>
 
         <!-- Plan de evaluación de la clase, arriba del todo -->
@@ -149,6 +153,7 @@
             :style="{ '--card-accent': card.accent }"
           >
             <span class="status-badge" :class="card.statusClass">{{ card.statusText }}</span>
+            <span v-if="specialForAssignment(card.assignment.id)" class="special-task-badge">⚡ Actividad especial en curso…</span>
             <div class="task-icon">{{ card.icon }}</div>
             <h3 class="task-title">{{ card.assignment.title }}</h3>
             <p class="task-course-name">
@@ -319,6 +324,7 @@ async function loadTasks() {
     classes.value = data.classes || [];
     plans.value = data.plans || [];
     state.value = 'ready';
+    void loadActiveSpecialActivities();
   } catch (err) {
     console.error('Error cargando tareas:', err);
     error.value = err instanceof Error ? err.message : String(err);
@@ -356,6 +362,40 @@ const classGroups = computed<ClassGroup[]>(() => {
 });
 
 const currentClass = computed(() => classGroups.value.find((g) => g.key === selectedClass.value) ?? null);
+
+interface ActiveSpecialActivity {
+  id: string;
+  section_id: string;
+  assignment_id: string;
+  title: string;
+}
+
+const activeSpecialActivities = ref<ActiveSpecialActivity[]>([]);
+
+function specialForAssignment(assignmentId: string | number | null | undefined): ActiveSpecialActivity | null {
+  const id = String(assignmentId ?? '');
+  return activeSpecialActivities.value.find((a) => String(a.assignment_id) === id) ?? null;
+}
+
+function hasSpecialForClass(cls: ClassGroup): boolean {
+  const sectionId = cls.key.split('::')[1] ?? '';
+  return activeSpecialActivities.value.some((a) => String(a.section_id) === sectionId);
+}
+
+const currentClassHasSpecial = computed(() =>
+  currentClass.value ? hasSpecialForClass(currentClass.value) : false,
+);
+
+async function loadActiveSpecialActivities() {
+  try {
+    const { ok, data } = await api.get<{ activities?: ActiveSpecialActivity[] }>(
+      '/api/special-activities/active',
+    );
+    activeSpecialActivities.value = ok ? (data.activities ?? []) : [];
+  } catch {
+    activeSpecialActivities.value = [];
+  }
+}
 
 // Si la clase seleccionada desaparece al recargar, se vuelve al listado.
 watch(classGroups, (groups) => {
@@ -830,5 +870,44 @@ onMounted(async () => {
 :where(body[data-page="classroom"]) .eval-plan-grade.is-submitted {
   background: var(--secondary-container);
   color: var(--accent-color);
+}
+
+:where(body[data-page="classroom"]) .special-class-badge,
+:where(body[data-page="classroom"]) .special-task-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding: 4px 9px;
+  border-radius: 999px;
+  color: #7c2d12;
+  background: linear-gradient(135deg, #fde68a, #fca5a5);
+  animation: specialPulse 1.8s ease-in-out infinite;
+}
+:where(body[data-page="classroom"]) .special-class-badge {
+  margin-top: 10px;
+  align-self: flex-start;
+}
+:where(body[data-page="classroom"]) .special-task-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  max-width: calc(100% - 24px);
+}
+:where(body[data-page="classroom"]) .special-class-banner {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #7c2d12;
+  border: 1px solid #fdba74;
+  background: linear-gradient(135deg, rgba(253, 230, 138, 0.5), rgba(252, 165, 165, 0.35));
+}
+@keyframes specialPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
 }
 </style>

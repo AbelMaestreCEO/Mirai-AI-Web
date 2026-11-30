@@ -628,6 +628,15 @@
           </div>
         </div>
       </div>
+
+      <!-- TAB: Actividades especiales (quiz en vivo presencial) -->
+      <div id="tab-special" class="admin-tab-content" :class="{ active: tab === 'special' }">
+        <SpecialActivitiesPanel
+          :section-id="currentSection ? String(currentSection.id) : ''"
+          :assignment-options="classTasks"
+          :default-points="20"
+        />
+      </div>
     </div>
   </main>
 
@@ -885,6 +894,7 @@
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import MenuToggle from '@/components/MenuToggle.vue';
+import SpecialActivitiesPanel from '@/components/SpecialActivitiesPanel.vue';
 import { api, apiFetch, errorMessage } from '@/lib/api';
 import { dialog } from '@/lib/dialog';
 import { escapeHtml } from '@/lib/markdown';
@@ -892,7 +902,7 @@ import { goToPage } from '@/lib/pages';
 import { useRealtime } from '@/lib/realtime';
 import { currentUser } from '@/lib/session';
 
-type Tab = 'classes' | 'info' | 'create' | 'list' | 'plans' | 'submissions' | 'concepts';
+type Tab = 'classes' | 'info' | 'create' | 'list' | 'plans' | 'submissions' | 'concepts' | 'special';
 type Id = number | string;
 
 interface Course {
@@ -973,6 +983,7 @@ const CLASS_TABS: { id: Tab; label: string }[] = [
   { id: 'plans', label: '📚 Planes' },
   { id: 'concepts', label: '📈 Conceptos' },
   { id: 'submissions', label: '📊 Trabajos' },
+  { id: 'special', label: '⚡ Actividades especiales' },
 ];
 
 const router = useRouter();

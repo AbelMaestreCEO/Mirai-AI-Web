@@ -219,9 +219,15 @@ export async function getTaskProgress(
     const result = results[mode];
     return !!result && result.status === 'completed' && result.score !== null;
   });
-  const totalPoints = completedModes.reduce((sum, mode) => sum + Number(results[mode]?.score || 0), 0);
+  // La actividad especial en vivo (modo 'special') suma como una evaluación
+  // más al promedio, aunque no forme parte de los 4 modos elegidos.
+  const special = results['special'];
+  const specialCounts = !!special && special.status === 'completed' && special.score !== null;
+  const totalPoints = completedModes.reduce((sum, mode) => sum + Number(results[mode]?.score || 0), 0)
+    + (specialCounts ? Number(special?.score || 0) : 0);
   const completedCount = completedModes.length;
-  const currentAverage = completedCount ? Math.round(totalPoints / completedCount) : 0;
+  const countForAverage = completedCount + (specialCounts ? 1 : 0);
+  const currentAverage = countForAverage ? Math.round(totalPoints / countForAverage) : 0;
   const complete = selected.length === REQUIRED_TASK_MODES && completedCount === REQUIRED_TASK_MODES;
   const formative = row?.grading_mode === 'formative';
 

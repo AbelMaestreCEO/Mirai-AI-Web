@@ -1,0 +1,286 @@
+<template>
+  <div class="sa-panel">
+    <div class="course-detail-header" style="margin-bottom: 24px; padding: 24px;">
+      <div class="course-detail-icon">⚡</div>
+      <div class="course-detail-info">
+        <h2 class="course-detail-title" style="font-size:1.3rem;">Actividades especiales</h2>
+        <p class="course-detail-description">
+          Quizzes en vivo para clases presenciales. Siempre deben estar enlazados a una tarea
+          y puedes controlar pregunta por pregunta desde el modo proyector.
+        </p>
+      </div>
+      <button class="btn-primary" style="margin-left:auto;" @click="formOpen = !formOpen">
+        {{ formOpen ? 'Cancelar' : '➕ Nueva actividad' }}
+      </button>
+    </div>
+
+    <div v-if="!sectionId" class="empty-state">
+      <span class="empty-state-icon">🏫</span>
+      <h3>Selecciona una sección</h3>
+      <p>Crea o abre una sección de esta clase para programar actividades especiales.</p>
+    </div>
+
+    <template v-else>
+      <form v-if="formOpen" class="sa-form" @submit.prevent="create">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Título</label>
+            <input v-model="form.title" type="text" maxlength="120" placeholder="Ej: Repaso en vivo de fracciones">
+          </div>
+          <div class="form-group">
+            <label>Tarea enlazada *</label>
+            <select v-model="form.assignmentId" required>
+              <option value="">Selecciona una tarea…</option>
+              <option v-for="task in assignmentOptions" :key="task.id" :value="String(task.id)">
+                {{ task.title }} ({{ task.max_score }} pts)
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Modalidad</label>
+            <select v-model="form.mode">
+              <option value="individual">Individual</option>
+              <option value="group">Grupal (por grupos/salas)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Número de preguntas *</label>
+            <input v-model.number="form.questionCount" type="number" min="1" max="15" required>
+          </div>
+        </div>
+
+        <div v-if="form.mode === 'group'" class="form-row">
+          <div class="form-group">
+            <label>Máximo de estudiantes por grupo</label>
+            <input v-model.number="form.maxStudents" type="number" min="0" max="80" placeholder="0 = sin límite">
+            <small class="sa-help">Escribe 0 para no poner límite.</small>
+          </div>
+          <div class="form-group sa-check-group">
+            <label class="sa-check">
+              <input v-model="form.allowGroups" type="checkbox">
+              Permitir que los estudiantes creen sus propios grupos
+            </label>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Vale nota</label>
+            <select v-model="form.isGraded">
+              <option :value="true">Sí, cuenta para la nota</option>
+              <option :value="false">No, es práctica formativa</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Puntos que vale</label>
+            <input v-model.number="form.points" type="number" min="0" max="100" step="0.5" :disabled="!form.isGraded">
+          </div>
+        </div>
+
+        <p v-if="createError" class="sa-error">{{ createError }}</p>
+        <button class="btn-primary" type="submit" :disabled="saving">
+          {{ saving ? 'Generando preguntas con IA…' : '✨ Crear y generar preguntas' }}
+        </button>
+      </form>
+
+      <div class="sa-list-head">
+        <h3 class="lessons-section-title">Actividades de esta sección</h3>
+        <button class="btn-secondary" type="button" @click="load">🔄 Actualizar</button>
+      </div>
+
+      <p v-if="loading" class="sa-muted">Cargando actividades…</p>
+      <p v-else-if="loadError" class="sa-error">{{ loadError }}</p>
+      <p v-else-if="!activities.length" class="sa-muted">Todavía no hay actividades especiales en esta sección.</p>
+
+      <div v-else class="sa-cards">
+        <article v-for="activity in activities" :key="activity.id" class="sa-card">
+          <header class="sa-card-head">
+            <div>
+              <h4>{{ activity.title }}</h4>
+              <p class="sa-card-meta">
+                {{ activity.mode === 'group' ? 'Grupal' : 'Individual' }}
+                · {{ activity.question_count }} preguntas
+                · {{ activity.is_graded ? `${activity.points} pts` : 'Formativa' }}
+              </p>
+            </div>
+            <span class="sa-badge" :class="`is-${activity.status}`">{{ statusLabel(activity.status) }}</span>
+          </header>
+          <p class="sa-card-participants">{{ activity.participant_count }} participantes</p>
+          <div class="sa-card-actions">
+            <button v-if="activity.status !== 'finished'" class="btn-primary" type="button" @click="openTeacher(activity)">
+              🖥 Abrir modo proyector
+            </button>
+            <button v-else class="btn-secondary" type="button" @click="openTeacher(activity)">
+              Ver resumen
+            </button>
+          </div>
+        </article>
+      </div>
+    </template>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { reactive, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { api, errorMessage } from '@/lib/api';
+
+interface AssignmentOption {
+  id: string | number;
+  title: string;
+  max_score?: number | string | null;
+}
+
+interface ActivityItem {
+  id: string;
+  title: string;
+  mode: 'individual' | 'group';
+  question_count: number;
+  points: number;
+  is_graded: boolean;
+  status: 'open' | 'running' | 'finished';
+  participant_count: number;
+}
+
+const props = defineProps<{
+  sectionId: string;
+  assignmentOptions: AssignmentOption[];
+  defaultPoints?: number;
+}>();
+
+const router = useRouter();
+const activities = ref<ActivityItem[]>([]);
+const loading = ref(false);
+const loadError = ref('');
+const formOpen = ref(false);
+const saving = ref(false);
+const createError = ref('');
+
+const form = reactive({
+  title: '',
+  assignmentId: '',
+  mode: 'individual' as 'individual' | 'group',
+  questionCount: 10,
+  maxStudents: 0,
+  allowGroups: false,
+  isGraded: true,
+  points: 20,
+});
+
+function statusLabel(status: string): string {
+  if (status === 'open') return 'Sala abierta';
+  if (status === 'running') return 'En vivo';
+  return 'Finalizada';
+}
+
+async function load() {
+  if (!props.sectionId) {
+    activities.value = [];
+    return;
+  }
+  loading.value = true;
+  loadError.value = '';
+  try {
+    const { ok, status, data } = await api.get<{ activities?: ActivityItem[]; error?: string }>(
+      `/api/special-activities?section_id=${encodeURIComponent(props.sectionId)}`,
+    );
+    if (!ok) {
+      loadError.value = errorMessage(data, `Error ${status}`);
+      return;
+    }
+    activities.value = data.activities ?? [];
+  } catch (err) {
+    loadError.value = err instanceof Error ? err.message : String(err);
+  } finally {
+    loading.value = false;
+  }
+}
+
+async function create() {
+  createError.value = '';
+  if (!form.assignmentId) {
+    createError.value = 'Selecciona la tarea a la que se enlaza la actividad.';
+    return;
+  }
+  saving.value = true;
+  try {
+    const { ok, status, data } = await api.post<{ activity?: ActivityItem; error?: string }>(
+      '/api/special-activities',
+      {
+        section_id: props.sectionId,
+        assignment_id: form.assignmentId,
+        title: form.title || undefined,
+        mode: form.mode,
+        question_count: form.questionCount,
+        max_students: form.maxStudents,
+        allow_groups: form.allowGroups,
+        is_graded: form.isGraded,
+        points: form.points,
+      },
+    );
+    if (!ok) {
+      createError.value = errorMessage(data, `Error ${status}`);
+      return;
+    }
+    formOpen.value = false;
+    form.title = '';
+    form.assignmentId = '';
+    await load();
+  } catch (err) {
+    createError.value = err instanceof Error ? err.message : String(err);
+  } finally {
+    saving.value = false;
+  }
+}
+
+function openTeacher(activity: ActivityItem) {
+  void router.push({ name: 'special_activity_teacher', params: { id: activity.id } });
+}
+
+watch(() => props.sectionId, () => {
+  form.assignmentId = '';
+  void load();
+}, { immediate: true });
+</script>
+
+<style scoped>
+.sa-panel { padding: 0 20px 60px; }
+.sa-form {
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 20px;
+  background: var(--glass-bg);
+  margin-bottom: 24px;
+}
+.sa-form .form-row { display: flex; gap: 16px; flex-wrap: wrap; }
+.sa-form .form-group { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 6px; }
+.sa-form label { font-size: .85rem; font-weight: 700; color: var(--text-primary); }
+.sa-form input, .sa-form select {
+  padding: 10px 12px; border-radius: 10px; border: 1px solid var(--glass-border);
+  background: var(--glass-bg); color: var(--text-primary);
+}
+.sa-check-group { justify-content: flex-end; }
+.sa-check { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.sa-help { font-size: .75rem; color: var(--text-secondary); }
+.sa-error { color: var(--error-color, #dc2626); font-size: .86rem; margin: 8px 0; }
+.sa-muted { color: var(--text-secondary); font-size: .9rem; }
+.sa-list-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.sa-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.sa-card { border: 1px solid var(--glass-border); border-radius: 14px; padding: 16px; background: var(--glass-bg); }
+.sa-card-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.sa-card-head h4 { margin: 0 0 4px; color: var(--text-primary); }
+.sa-card-meta { font-size: .8rem; color: var(--text-secondary); }
+.sa-badge { font-size: .7rem; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: var(--secondary-container); white-space: nowrap; }
+.sa-badge.is-open { color: #b45309; }
+.sa-badge.is-running { color: #047857; }
+.sa-badge.is-finished { color: var(--text-secondary); }
+.sa-card-participants { font-size: .82rem; color: var(--text-secondary); margin: 10px 0; }
+.sa-card-actions { display: flex; gap: 8px; }
+.sa-card-actions .btn-primary, .sa-card-actions .btn-secondary { flex: 1; }
+@media (max-width: 640px) {
+  .sa-panel { padding: 0 10px 40px; }
+}
+</style>
