@@ -219,14 +219,12 @@ const isFullscreen = ref(false);
 let timer: ReturnType<typeof setInterval> | null = null;
 
 async function toggleFullscreen() {
-  const el = pageEl.value;
-  if (!el) return;
+  if (document.fullscreenElement) {
+    await document.exitFullscreen();
+    return;
+  }
   try {
-    if (document.fullscreenElement) {
-      await document.exitFullscreen();
-      return;
-    }
-    await el.requestFullscreen({ navigationUI: 'hide' });
+    await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
     try {
       await (navigator as any).keyboard?.lock?.(['Escape']);
     } catch {
@@ -238,8 +236,9 @@ async function toggleFullscreen() {
 }
 
 function onFullscreenChange() {
-  const active = document.fullscreenElement === pageEl.value;
+  const active = !!document.fullscreenElement;
   isFullscreen.value = active;
+  document.body.classList.toggle('sa-fullscreen', active);
   if (!active) {
     try {
       (navigator as any).keyboard?.unlock?.();
@@ -270,6 +269,7 @@ function onKeyDown(event: KeyboardEvent) {
 }
 
 function exitFullscreenIfNeeded() {
+  document.body.classList.remove('sa-fullscreen');
   if (document.fullscreenElement) {
     void document.exitFullscreen().catch(() => undefined);
   }
@@ -416,10 +416,24 @@ onUnmounted(() => {
   width: 100%;
   max-width: none !important;
   min-height: 100dvh;
-  margin: 0;
+  margin: 0 !important;
   padding: 22px 32px !important;
-  background: var(--bg-primary, var(--glass-bg));
+  background: transparent;
   overflow-y: auto;
+}
+:global(body.sa-fullscreen) .mobile-sidebar {
+  display: none !important;
+}
+:global(body.sa-fullscreen) .sa-page {
+  width: 100%;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 16px 24px !important;
+  background: transparent;
+}
+:global(html:fullscreen) {
+  background-color: var(--bg-primary);
+  background-image: var(--bg-gradient);
 }
 .sa-page.is-fullscreen .sa-head,
 .sa-page:fullscreen .sa-head,
