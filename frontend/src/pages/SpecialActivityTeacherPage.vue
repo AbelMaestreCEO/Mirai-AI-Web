@@ -83,14 +83,26 @@
               </p>
 
               <div class="sa-controls">
-                <button class="btn-secondary sa-big-btn" :disabled="busy || data.activity.revealed || !data.all_answered" @click="act('reveal')">
+                <button class="btn-secondary sa-big-btn sa-ctrl-left" :disabled="busy" @click="confirmFinish">
+                  🏁 Finalizar
+                </button>
+                <button
+                  class="btn-secondary sa-big-btn sa-ctrl-center"
+                  :disabled="busy || data.activity.revealed || !data.all_answered"
+                  @click="act('reveal')"
+                >
                   👁 Revelar respuesta
                 </button>
-                <button class="btn-primary sa-big-btn" :disabled="busy || !data.all_answered" @click="act('next')">
-                  {{ isLastQuestion ? '🏁 Finalizar actividad' : 'Siguiente pregunta →' }}
+                <button
+                  class="btn-primary sa-big-btn sa-ctrl-right"
+                  :disabled="busy || !data.activity.revealed || !data.all_answered"
+                  @click="act('next')"
+                >
+                  {{ isLastQuestion ? '🏁 Terminar actividad' : 'Siguiente pregunta →' }}
                 </button>
               </div>
-              <p v-if="!data.all_answered" class="sa-hint">El botón se habilita cuando todos los estudiantes o grupos hayan respondido.</p>
+              <p v-if="!data.all_answered" class="sa-hint">El botón "Revelar" se habilita cuando todos los estudiantes o grupos hayan respondido.</p>
+              <p v-else-if="!data.activity.revealed" class="sa-hint">Revela la respuesta correcta para habilitar "Siguiente pregunta".</p>
             </template>
 
             <template v-else-if="data.activity.status === 'finished'">
@@ -110,8 +122,16 @@
 
           <aside class="sa-side">
             <div class="sa-side-card">
-              <h3>Participantes</h3>
+              <h3>Preguntas y participantes</h3>
               <p class="sa-side-meta">{{ data.teams.length }} {{ data.activity.mode === 'group' ? 'grupos' : 'estudiantes' }} · {{ data.answered_count }} respondieron</p>
+              <div class="sa-qnav" aria-label="Progreso de preguntas">
+                <span
+                  v-for="n in data.activity.question_count"
+                  :key="n"
+                  class="sa-qdot"
+                  :class="{ current: n - 1 === data.activity.current_index, done: n - 1 < data.activity.current_index }"
+                >{{ n }}</span>
+              </div>
               <ul class="sa-team-list">
                 <li v-for="team in data.teams" :key="team.id" class="sa-team">
                   <div class="sa-team-head">
@@ -122,13 +142,6 @@
                 </li>
                 <li v-if="!data.teams.length" class="sa-team-empty">Aún no hay estudiantes conectados.</li>
               </ul>
-            </div>
-
-            <div class="sa-side-card">
-              <h3>Controles</h3>
-              <button class="btn-secondary sa-block-btn" :disabled="busy || data.activity.status === 'finished'" @click="act('reveal')">Revelar respuesta</button>
-              <button class="btn-primary sa-block-btn" :disabled="busy || data.activity.status !== 'running' || !data.all_answered" @click="act('next')">Siguiente pregunta</button>
-              <button class="btn-secondary sa-block-btn" :disabled="busy || data.activity.status === 'finished'" @click="act('finish')">Finalizar ahora</button>
             </div>
           </aside>
         </div>
@@ -142,6 +155,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import MenuToggle from '@/components/MenuToggle.vue';
 import { api, errorMessage } from '@/lib/api';
+import { dialog } from '@/lib/dialog';
 
 interface ActivityInfo {
   id: string;
@@ -234,6 +248,15 @@ async function load() {
     state.value = 'error';
     error.value = err instanceof Error ? err.message : String(err);
   }
+}
+
+async function confirmFinish() {
+  if (busy.value) return;
+  const confirmed = await dialog.confirm(
+    '¿Finalizar la actividad ahora? Se calcularán las notas y no se podrán responder más preguntas.',
+    { title: 'Finalizar actividad', tone: 'danger', confirmText: 'Sí, finalizar', cancelText: 'Cancelar' },
+  );
+  if (confirmed) await act('finish');
 }
 
 async function act(action: 'start' | 'reveal' | 'next' | 'finish') {
@@ -363,7 +386,16 @@ onUnmounted(() => {
   color: var(--text-primary);
   animation: sa-rise 0.3s var(--ease-smooth, ease) both;
 }
-.sa-controls { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+.sa-controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+.sa-ctrl-left { justify-self: start; }
+.sa-ctrl-center { justify-self: center; }
+.sa-ctrl-right { justify-self: end; }
 .sa-big-btn { font-size: 1rem; padding: 14px 22px; }
 .sa-hint { margin-top: 10px; font-size: .82rem; color: var(--text-secondary); }
 .sa-wait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; animation: sa-fade-in 0.4s ease both; }
@@ -380,6 +412,22 @@ onUnmounted(() => {
 .sa-side-card:nth-child(2) { animation-delay: 0.06s; }
 .sa-side-card h3 { margin: 0 0 6px; font-size: 1rem; color: var(--text-primary); }
 .sa-side-meta { color: var(--text-secondary); font-size: .82rem; margin-bottom: 12px; }
+.sa-qnav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.sa-qdot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: var(--secondary-container);
+  border: 1px solid var(--glass-border);
+  transition: transform 0.18s var(--ease-smooth, ease), background 0.18s ease;
+}
+.sa-qdot.done { color: var(--accent-color); background: color-mix(in srgb, var(--accent-color) 14%, var(--glass-bg)); }
+.sa-qdot.current { color: #fff; background: var(--accent-gradient); transform: scale(1.08); }
 .sa-team-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; max-height: 380px; overflow-y: auto; }
 .sa-team { border: 1px solid var(--glass-border); border-radius: 10px; padding: 10px; transition: border-color 0.2s ease; }
 .sa-team-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
@@ -407,7 +455,8 @@ onUnmounted(() => {
 @media (max-width: 600px) {
   .sa-shell { margin: 0 10px 40px; padding: 16px; }
   .sa-stage { padding: 16px; min-height: auto; }
-  .sa-controls { flex-direction: column; }
+  .sa-controls { grid-template-columns: 1fr; }
+  .sa-ctrl-left, .sa-ctrl-center, .sa-ctrl-right { justify-self: stretch; }
   .sa-big-btn { width: 100%; }
 }
 :global(.reduce-motion) .sa-shell,
