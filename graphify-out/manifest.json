@@ -612,8 +612,8 @@
     "semantic_hash": ""
   },
   "public/sw.js": {
-    "mtime": 1796000393.633815,
-    "seen": 1796000408.2677166,
+    "mtime": 1796000684.3917165,
+    "seen": 1796000698.641072,
     "ast_hash": "7e26575ca482ae0aa2600fe056e9ee1e",
     "semantic_hash": "7e26575ca482ae0aa2600fe056e9ee1e"
   },
@@ -2238,9 +2238,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/SpecialActivityTeacherPage.vue": {
-    "mtime": 1796000379.6843476,
-    "seen": 1796000408.265934,
-    "ast_hash": "c64d17ebbedd8e406690e349d768a6f0",
+    "mtime": 1796000670.0431268,
+    "seen": 1796000698.6403024,
+    "ast_hash": "b40f5908232dc05e9d0620598046938d",
     "semantic_hash": ""
   },
   "workers/routes/special-activity.ts": {
