@@ -1,15 +1,15 @@
 <template>
-  <header class="header">
-    <MenuToggle />
-    <div class="header-title">Actividad Especial · Docente</div>
-  </header>
-
-  <main
+  <div
     ref="pageEl"
-    class="courses-container sa-page"
+    class="sa-fs-root"
     :class="{ 'is-fullscreen': isFullscreen }"
-    style="max-width: none;"
   >
+    <header class="header">
+      <MenuToggle />
+      <div class="header-title">Actividad Especial · Docente</div>
+    </header>
+
+    <main class="sa-page">
     <div v-if="state === 'loading'" class="empty-state">
       <span class="empty-state-icon">⏳</span>
       <h3>Cargando actividad…</h3>
@@ -160,7 +160,8 @@
     >
       <kbd>F</kbd> {{ isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa' }}
     </p>
-  </main>
+    </main>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -219,12 +220,14 @@ const isFullscreen = ref(false);
 let timer: ReturnType<typeof setInterval> | null = null;
 
 async function toggleFullscreen() {
+  const el = pageEl.value;
+  if (!el) return;
   if (document.fullscreenElement) {
     await document.exitFullscreen();
     return;
   }
   try {
-    await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    await el.requestFullscreen({ navigationUI: 'hide' });
     try {
       await (navigator as any).keyboard?.lock?.(['Escape']);
     } catch {
@@ -236,9 +239,8 @@ async function toggleFullscreen() {
 }
 
 function onFullscreenChange() {
-  const active = !!document.fullscreenElement;
+  const active = document.fullscreenElement === pageEl.value;
   isFullscreen.value = active;
-  document.body.classList.toggle('sa-fullscreen', active);
   if (!active) {
     try {
       (navigator as any).keyboard?.unlock?.();
@@ -269,7 +271,6 @@ function onKeyDown(event: KeyboardEvent) {
 }
 
 function exitFullscreenIfNeeded() {
-  document.body.classList.remove('sa-fullscreen');
   if (document.fullscreenElement) {
     void document.exitFullscreen().catch(() => undefined);
   }
@@ -374,7 +375,22 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.sa-page { padding-top: 16px; padding-bottom: 28px; }
+.sa-fs-root { min-height: 100dvh; }
+.sa-fs-root > .header { margin-left: 0 !important; }
+.sa-page { padding: 0 0 28px; }
+@media (min-width: 1101px) {
+  .sa-fs-root {
+    padding-left: calc(var(--sidebar-w) + 20px);
+    padding-right: 20px;
+    transition: padding-left 0.4s cubic-bezier(0.05, 0.7, 0.1, 1);
+  }
+  :global(.mobile-sidebar.collapsed) ~ .sa-fs-root {
+    padding-left: calc(var(--sidebar-w-collapsed) + 20px);
+  }
+}
+@media (max-width: 1100px) {
+  .sa-fs-root { padding: 0 16px; }
+}
 .sa-fs-hint {
   position: fixed;
   right: 18px;
@@ -409,59 +425,66 @@ onUnmounted(() => {
   background: color-mix(in srgb, var(--accent-color) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent-color) 28%, transparent);
 }
-.sa-page.is-fullscreen,
-.sa-page:fullscreen,
-.sa-page:-webkit-full-screen {
+.sa-fs-root.is-fullscreen,
+.sa-fs-root:fullscreen,
+.sa-fs-root:-webkit-full-screen {
   box-sizing: border-box;
   width: 100%;
   max-width: none !important;
   min-height: 100dvh;
   margin: 0 !important;
-  padding: 22px 32px !important;
-  background: transparent;
-  overflow-y: auto;
-}
-:global(body.sa-fullscreen) .mobile-sidebar {
-  display: none !important;
-}
-:global(body.sa-fullscreen) .sa-page {
-  width: 100%;
-  max-width: none !important;
-  margin: 0 !important;
-  padding: 16px 24px !important;
-  background: transparent;
-}
-:global(html:fullscreen) {
+  padding: 0 !important;
   background-color: var(--bg-primary);
   background-image: var(--bg-gradient);
+  overflow-y: auto;
 }
-.sa-page.is-fullscreen .sa-head,
-.sa-page:fullscreen .sa-head,
-.sa-page:-webkit-full-screen .sa-head,
-.sa-page.is-fullscreen .sa-progress,
-.sa-page:fullscreen .sa-progress,
-.sa-page:-webkit-full-screen .sa-progress,
-.sa-page.is-fullscreen .sa-side,
-.sa-page:fullscreen .sa-side,
-.sa-page:-webkit-full-screen .sa-side { display: none; }
-.sa-page.is-fullscreen .sa-grid,
-.sa-page:fullscreen .sa-grid,
-.sa-page:-webkit-full-screen .sa-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
-.sa-page.is-fullscreen .sa-stage,
-.sa-page:fullscreen .sa-stage,
-.sa-page:-webkit-full-screen .sa-stage { min-height: calc(100dvh - 60px); padding: 8px 0; }
-.sa-page.is-fullscreen .sa-question-text,
-.sa-page:fullscreen .sa-question-text,
-.sa-page:-webkit-full-screen .sa-question-text { font-size: clamp(2.2rem, 5vw, 4.6rem); max-width: 32ch; }
-.sa-page.is-fullscreen .sa-option,
-.sa-page:fullscreen .sa-option,
-.sa-page:-webkit-full-screen .sa-option { font-size: clamp(1.25rem, 2.2vw, 2rem); padding: 30px 26px; }
-.sa-page.is-fullscreen .sa-option-letter,
-.sa-page:fullscreen .sa-option-letter,
-.sa-page:-webkit-full-screen .sa-option-letter { width: 52px; height: 52px; flex-basis: 52px; font-size: 1.3rem; }
-.sa-page.is-fullscreen .sa-controls,
-.sa-page:fullscreen .sa-controls,
-.sa-page:-webkit-full-screen .sa-controls { max-width: 1200px; width: 100%; margin-left: auto; margin-right: auto; }
+.sa-fs-root.is-fullscreen .sa-page,
+.sa-fs-root:fullscreen .sa-page,
+.sa-fs-root:-webkit-full-screen .sa-page { padding: 0 28px 18px; }
+.sa-fs-root.is-fullscreen > .header,
+.sa-fs-root:fullscreen > .header,
+.sa-fs-root:-webkit-full-screen > .header {
+  margin-left: 0 !important;
+  padding: 0 28px;
+}
+.sa-fs-root.is-fullscreen .sa-head,
+.sa-fs-root:fullscreen .sa-head,
+.sa-fs-root:-webkit-full-screen .sa-head,
+.sa-fs-root.is-fullscreen .sa-progress,
+.sa-fs-root:fullscreen .sa-progress,
+.sa-fs-root:-webkit-full-screen .sa-progress,
+.sa-fs-root.is-fullscreen .sa-side,
+.sa-fs-root:fullscreen .sa-side,
+.sa-fs-root:-webkit-full-screen .sa-side { display: none; }
+.sa-fs-root.is-fullscreen .sa-grid,
+.sa-fs-root:fullscreen .sa-grid,
+.sa-fs-root:-webkit-full-screen .sa-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.sa-fs-root.is-fullscreen .sa-stage,
+.sa-fs-root:fullscreen .sa-stage,
+.sa-fs-root:-webkit-full-screen .sa-stage { min-height: calc(100dvh - 150px); padding: 12px 0 0; }
+.sa-fs-root.is-fullscreen .sa-question-text,
+.sa-fs-root:fullscreen .sa-question-text,
+.sa-fs-root:-webkit-full-screen .sa-question-text { font-size: clamp(2.2rem, 5vw, 4.6rem); max-width: 32ch; }
+.sa-fs-root.is-fullscreen .sa-option,
+.sa-fs-root:fullscreen .sa-option,
+.sa-fs-root:-webkit-full-screen .sa-option { font-size: clamp(1.25rem, 2.2vw, 2rem); padding: 30px 26px; }
+.sa-fs-root.is-fullscreen .sa-option-letter,
+.sa-fs-root:fullscreen .sa-option-letter,
+.sa-fs-root:-webkit-full-screen .sa-option-letter { width: 52px; height: 52px; flex-basis: 52px; font-size: 1.3rem; }
+.sa-fs-root.is-fullscreen .sa-controls,
+.sa-fs-root:fullscreen .sa-controls,
+.sa-fs-root:-webkit-full-screen .sa-controls { max-width: 1200px; width: 100%; margin-left: auto; margin-right: auto; }
+@media (max-width: 720px) {
+  .sa-fs-root.is-fullscreen .sa-page,
+  .sa-fs-root:fullscreen .sa-page,
+  .sa-fs-root:-webkit-full-screen .sa-page { padding: 0 12px 12px; }
+  .sa-fs-root.is-fullscreen > .header,
+  .sa-fs-root:fullscreen > .header,
+  .sa-fs-root:-webkit-full-screen > .header { padding: 0 12px; }
+  .sa-fs-root.is-fullscreen .sa-stage,
+  .sa-fs-root:fullscreen .sa-stage,
+  .sa-fs-root:-webkit-full-screen .sa-stage { min-height: auto; }
+}
 .sa-shell {
   width: 100%;
   max-width: 100%;
