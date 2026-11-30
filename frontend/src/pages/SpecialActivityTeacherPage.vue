@@ -4,7 +4,12 @@
     <div class="header-title">Actividad Especial · Docente</div>
   </header>
 
-  <main class="courses-container sa-page" style="max-width: none;">
+  <main
+    ref="pageEl"
+    class="courses-container sa-page"
+    :class="{ 'is-fullscreen': isFullscreen }"
+    style="max-width: none;"
+  >
     <div v-if="state === 'loading'" class="empty-state">
       <span class="empty-state-icon">⏳</span>
       <h3>Cargando actividad…</h3>
@@ -147,6 +152,14 @@
         </div>
       </section>
     </template>
+
+    <p
+      v-if="data?.activity.status === 'running'"
+      class="sa-fs-hint"
+      aria-hidden="true"
+    >
+      <kbd>F</kbd> {{ isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa' }}
+    </p>
   </main>
 </template>
 
@@ -201,7 +214,66 @@ const data = ref<StateResponse | null>(null);
 const state = ref<'loading' | 'ready' | 'error'>('loading');
 const error = ref('');
 const busy = ref(false);
+const pageEl = ref<HTMLElement | null>(null);
+const isFullscreen = ref(false);
 let timer: ReturnType<typeof setInterval> | null = null;
+
+async function toggleFullscreen() {
+  const el = pageEl.value;
+  if (!el) return;
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+      return;
+    }
+    await el.requestFullscreen({ navigationUI: 'hide' });
+    try {
+      await (navigator as any).keyboard?.lock?.(['Escape']);
+    } catch {
+      // Keyboard Lock no disponible: Escape puede salir igualmente.
+    }
+  } catch (error) {
+    console.warn('Pantalla completa no disponible', error);
+  }
+}
+
+function onFullscreenChange() {
+  const active = document.fullscreenElement === pageEl.value;
+  isFullscreen.value = active;
+  if (!active) {
+    try {
+      (navigator as any).keyboard?.unlock?.();
+    } catch {
+      // sin Keyboard Lock
+    }
+  }
+}
+
+function onKeyDown(event: KeyboardEvent) {
+  const target = event.target as HTMLElement | null;
+  if (
+    target &&
+    (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+  ) {
+    return;
+  }
+  if (data.value?.activity.status !== 'running') return;
+
+  if (event.key === 'f' || event.key === 'F') {
+    event.preventDefault();
+    void toggleFullscreen();
+    return;
+  }
+  if (event.key === 'Escape' && isFullscreen.value) {
+    event.preventDefault();
+  }
+}
+
+function exitFullscreenIfNeeded() {
+  if (document.fullscreenElement) {
+    void document.exitFullscreen().catch(() => undefined);
+  }
+}
 
 const statusLabel = computed(() => {
   const status = data.value?.activity.status;
@@ -279,6 +351,9 @@ async function act(action: 'start' | 'reveal' | 'next' | 'finish') {
 
 onMounted(async () => {
   await load();
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('popstate', exitFullscreenIfNeeded);
   timer = setInterval(() => {
     if (!busy.value) void load();
   }, 2000);
@@ -286,11 +361,93 @@ onMounted(async () => {
 
 onUnmounted(() => {
   if (timer) clearInterval(timer);
+  document.removeEventListener('fullscreenchange', onFullscreenChange);
+  window.removeEventListener('keydown', onKeyDown);
+  window.removeEventListener('popstate', exitFullscreenIfNeeded);
+  try {
+    (navigator as any).keyboard?.unlock?.();
+  } catch {
+    // sin Keyboard Lock
+  }
+  exitFullscreenIfNeeded();
 });
 </script>
 
 <style scoped>
 .sa-page { padding-top: 16px; padding-bottom: 28px; }
+.sa-fs-hint {
+  position: fixed;
+  right: 18px;
+  bottom: 14px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  pointer-events: none;
+  opacity: .92;
+}
+.sa-fs-hint kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: .74rem;
+  font-weight: 800;
+  color: var(--accent-color);
+  background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-color) 28%, transparent);
+}
+.sa-page.is-fullscreen,
+.sa-page:fullscreen,
+.sa-page:-webkit-full-screen {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none !important;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 22px 32px !important;
+  background: var(--bg-primary, var(--glass-bg));
+  overflow-y: auto;
+}
+.sa-page.is-fullscreen .sa-head,
+.sa-page:fullscreen .sa-head,
+.sa-page:-webkit-full-screen .sa-head,
+.sa-page.is-fullscreen .sa-progress,
+.sa-page:fullscreen .sa-progress,
+.sa-page:-webkit-full-screen .sa-progress,
+.sa-page.is-fullscreen .sa-side,
+.sa-page:fullscreen .sa-side,
+.sa-page:-webkit-full-screen .sa-side { display: none; }
+.sa-page.is-fullscreen .sa-grid,
+.sa-page:fullscreen .sa-grid,
+.sa-page:-webkit-full-screen .sa-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.sa-page.is-fullscreen .sa-stage,
+.sa-page:fullscreen .sa-stage,
+.sa-page:-webkit-full-screen .sa-stage { min-height: calc(100dvh - 60px); padding: 8px 0; }
+.sa-page.is-fullscreen .sa-question-text,
+.sa-page:fullscreen .sa-question-text,
+.sa-page:-webkit-full-screen .sa-question-text { font-size: clamp(2.2rem, 5vw, 4.6rem); max-width: 32ch; }
+.sa-page.is-fullscreen .sa-option,
+.sa-page:fullscreen .sa-option,
+.sa-page:-webkit-full-screen .sa-option { font-size: clamp(1.25rem, 2.2vw, 2rem); padding: 30px 26px; }
+.sa-page.is-fullscreen .sa-option-letter,
+.sa-page:fullscreen .sa-option-letter,
+.sa-page:-webkit-full-screen .sa-option-letter { width: 52px; height: 52px; flex-basis: 52px; font-size: 1.3rem; }
+.sa-page.is-fullscreen .sa-controls,
+.sa-page:fullscreen .sa-controls,
+.sa-page:-webkit-full-screen .sa-controls { max-width: 1200px; width: 100%; margin-left: auto; margin-right: auto; }
 .sa-shell {
   width: 100%;
   max-width: 100%;

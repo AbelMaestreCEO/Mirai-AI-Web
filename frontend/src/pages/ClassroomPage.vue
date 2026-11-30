@@ -153,7 +153,7 @@
             :style="{ '--card-accent': card.accent }"
           >
             <span class="status-badge" :class="card.statusClass">{{ card.statusText }}</span>
-            <span v-if="specialForAssignment(card.assignment.id)" class="special-task-badge">⚡ Actividad especial en curso…</span>
+            <span v-if="specialForAssignment(card.assignment.id, card.assignment.section_id)" class="special-task-badge">⚡ Actividad especial en curso…</span>
             <div class="task-icon">{{ card.icon }}</div>
             <h3 class="task-title">{{ card.assignment.title }}</h3>
             <p class="task-course-name">
@@ -281,6 +281,8 @@ interface EvaluationPlan {
 
 interface ClassGroup {
   key: string;
+  course_id?: string | null;
+  section_id?: string | null;
   course_title: string;
   section_name: string;
   assignments: Assignment[];
@@ -343,6 +345,8 @@ const classGroups = computed<ClassGroup[]>(() => {
     if (!group) {
       group = {
         key,
+        course_id: courseId ? String(courseId) : null,
+        section_id: sectionId ? String(sectionId) : null,
         course_title: courseTitle || 'Clase sin nombre',
         section_name: sectionName || 'Sin sección',
         assignments: [],
@@ -372,14 +376,29 @@ interface ActiveSpecialActivity {
 
 const activeSpecialActivities = ref<ActiveSpecialActivity[]>([]);
 
-function specialForAssignment(assignmentId: string | number | null | undefined): ActiveSpecialActivity | null {
+function specialForAssignment(
+  assignmentId: string | number | null | undefined,
+  sectionId?: string | null,
+): ActiveSpecialActivity | null {
   const id = String(assignmentId ?? '');
-  return activeSpecialActivities.value.find((a) => String(a.assignment_id) === id) ?? null;
+  if (!id) return null;
+  const sid = String(sectionId ?? '');
+  return activeSpecialActivities.value.find((a) => {
+    if (String(a.assignment_id) !== id) return false;
+    if (sid && String(a.section_id ?? '') !== sid) return false;
+    return true;
+  }) ?? null;
 }
 
 function hasSpecialForClass(cls: ClassGroup): boolean {
-  const sectionId = cls.key.split('::')[1] ?? '';
-  return activeSpecialActivities.value.some((a) => String(a.section_id) === sectionId);
+  const sectionId = String(cls.section_id ?? '');
+  if (!sectionId || sectionId === 'none') return false;
+  return activeSpecialActivities.value.some((a) => {
+    const activitySection = String(a.section_id ?? '');
+    if (!activitySection || activitySection !== sectionId) return false;
+    // Además de la sección, la clase debe contener la tarea enlazada.
+    return cls.assignments.some((task) => String(task.id) === String(a.assignment_id));
+  });
 }
 
 const currentClassHasSpecial = computed(() =>

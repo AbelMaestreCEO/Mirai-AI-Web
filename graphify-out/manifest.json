@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/ClassroomPage.vue": {
-    "mtime": 1795999810.5869598,
-    "seen": 1795999868.5677485,
-    "ast_hash": "0e2347476fdcd18dfb9ba30594ba872e",
+    "mtime": 1796001976.4621413,
+    "seen": 1796002012.0128741,
+    "ast_hash": "b54ba7c9796909c4e052ffd34b545af1",
     "semantic_hash": ""
   },
   "frontend/src/pages/CodePage.vue": {
@@ -612,8 +612,8 @@
     "semantic_hash": ""
   },
   "public/sw.js": {
-    "mtime": 1796000684.3917165,
-    "seen": 1796000698.641072,
+    "mtime": 1796001993.5564952,
+    "seen": 1796002012.016424,
     "ast_hash": "7e26575ca482ae0aa2600fe056e9ee1e",
     "semantic_hash": "7e26575ca482ae0aa2600fe056e9ee1e"
   },
@@ -2238,9 +2238,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/SpecialActivityTeacherPage.vue": {
-    "mtime": 1796000670.0431268,
-    "seen": 1796000698.6403024,
-    "ast_hash": "b40f5908232dc05e9d0620598046938d",
+    "mtime": 1796001939.7259853,
+    "seen": 1796002012.0155492,
+    "ast_hash": "35c6ea258434ae2b95c7b3e4a7ef0225",
     "semantic_hash": ""
   },
   "workers/routes/special-activity.ts": {
