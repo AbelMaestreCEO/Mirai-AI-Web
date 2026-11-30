@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/ClassroomPage.vue": {
-    "mtime": 1796001976.4621413,
-    "seen": 1796002012.0128741,
-    "ast_hash": "b54ba7c9796909c4e052ffd34b545af1",
+    "mtime": 1796079437.5061922,
+    "seen": 1796079519.2303638,
+    "ast_hash": "f4faa5225129eca9cb76b8bbd0100a5f",
     "semantic_hash": ""
   },
   "frontend/src/pages/CodePage.vue": {
@@ -612,8 +612,8 @@
     "semantic_hash": ""
   },
   "public/sw.js": {
-    "mtime": 1796006131.8991735,
-    "seen": 1796006152.1397302,
+    "mtime": 1796079487.7868369,
+    "seen": 1796079519.24232,
     "ast_hash": "7e26575ca482ae0aa2600fe056e9ee1e",
     "semantic_hash": "7e26575ca482ae0aa2600fe056e9ee1e"
   },

@@ -59,6 +59,15 @@
               <span>📊 Promedio: {{ classStats(cls).avg }}</span>
             </div>
             <span v-if="hasSpecialForClass(cls)" class="special-class-badge">⚡ Actividad especial en curso…</span>
+            <AppLink
+              v-for="a in specialActivitiesForClass(cls)"
+              :key="a.id"
+              :to="`special_activity/${a.id}`"
+              class="btn-primary"
+              style="margin-top:8px;"
+            >
+              ⚡ Entrar en actividad
+            </AppLink>
             <button class="btn-primary class-open-btn" @click="selectedClass = cls.key">Abrir clase</button>
           </div>
         </div>
@@ -70,8 +79,17 @@
         <div class="class-heading">
           <h2>{{ currentClass?.course_title }}</h2>
         </div>
-        <div v-if="currentClassHasSpecial" class="special-class-banner">
-          ⚡ Actividad especial en curso: entra a la tarea marcada para participar.
+        <div v-if="currentClassSpecialActivities.length" class="special-class-banner">
+          <span>⚡ Actividad especial en curso:</span>
+          <AppLink
+            v-for="a in currentClassSpecialActivities"
+            :key="a.id"
+            :to="`special_activity/${a.id}`"
+            class="btn-primary"
+            style="margin-left:8px;"
+          >
+            Entrar en actividad
+          </AppLink>
         </div>
 
         <!-- Plan de evaluación de la clase, arriba del todo -->
@@ -390,19 +408,20 @@ function specialForAssignment(
   }) ?? null;
 }
 
-function hasSpecialForClass(cls: ClassGroup): boolean {
+function specialActivitiesForClass(cls: ClassGroup): ActiveSpecialActivity[] {
   const sectionId = String(cls.section_id ?? '');
-  if (!sectionId || sectionId === 'none') return false;
-  return activeSpecialActivities.value.some((a) => {
-    const activitySection = String(a.section_id ?? '');
-    if (!activitySection || activitySection !== sectionId) return false;
-    // Además de la sección, la clase debe contener la tarea enlazada.
-    return cls.assignments.some((task) => String(task.id) === String(a.assignment_id));
-  });
+  if (!sectionId || sectionId === 'none') return [];
+  return activeSpecialActivities.value.filter(
+    (a) => String(a.section_id ?? '') === sectionId,
+  );
 }
 
-const currentClassHasSpecial = computed(() =>
-  currentClass.value ? hasSpecialForClass(currentClass.value) : false,
+function hasSpecialForClass(cls: ClassGroup): boolean {
+  return specialActivitiesForClass(cls).length > 0;
+}
+
+const currentClassSpecialActivities = computed<ActiveSpecialActivity[]>(() =>
+  currentClass.value ? specialActivitiesForClass(currentClass.value) : [],
 );
 
 async function loadActiveSpecialActivities() {
