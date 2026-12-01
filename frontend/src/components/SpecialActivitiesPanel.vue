@@ -14,7 +14,14 @@
       </button>
     </div>
 
-    <div v-if="!sectionId" class="empty-state">
+    <div v-if="sectionOptions.length" class="sa-section-filter">
+      <label for="sa-section-select">Sección</label>
+      <select id="sa-section-select" v-model="activeSectionId">
+        <option v-for="sec in sectionOptions" :key="sec.id" :value="String(sec.id)">{{ sec.name }}</option>
+      </select>
+    </div>
+
+    <div v-if="!activeSectionId" class="empty-state">
       <span class="empty-state-icon">🏫</span>
       <h3>Selecciona una sección</h3>
       <p>Crea o abre una sección de esta clase para programar actividades especiales.</p>
@@ -119,6 +126,9 @@
             <button v-else class="btn-secondary" type="button" @click="openTeacher(activity)">
               Ver resumen
             </button>
+            <button class="btn-secondary sa-close-btn" type="button" :disabled="closingId === activity.id" @click="closeActivity(activity)">
+              {{ closingId === activity.id ? 'Cerrando…' : '🚪 Cerrar actividad' }}
+            </button>
           </div>
         </article>
       </div>
@@ -130,12 +140,18 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { api, errorMessage } from '@/lib/api';
+import { dialog } from '@/lib/dialog';
 
 interface AssignmentOption {
   id: string | number;
   title: string;
   max_score?: number | string | null;
   section_id?: string | number | null;
+}
+
+interface SectionOption {
+  id: string | number;
+  name: string;
 }
 
 interface ActivityItem {
@@ -151,6 +167,7 @@ interface ActivityItem {
 
 const props = defineProps<{
   sectionId: string;
+  sections?: SectionOption[];
   assignmentOptions: AssignmentOption[];
   defaultPoints?: number;
 }>();
@@ -162,6 +179,10 @@ const loadError = ref('');
 const formOpen = ref(false);
 const saving = ref(false);
 const createError = ref('');
+const closingId = ref('');
+
+const sectionOptions = computed<SectionOption[]>(() => props.sections ?? []);
+const activeSectionId = ref(props.sectionId);
 
 const form = reactive({
   title: '',
@@ -180,7 +201,7 @@ const form = reactive({
 const compatibleOptions = computed(() =>
   props.assignmentOptions.filter((task) => {
     const taskSection = task.section_id == null ? '' : String(task.section_id);
-    return !taskSection || taskSection === props.sectionId;
+    return !taskSection || taskSection === activeSectionId.value;
   }),
 );
 
@@ -191,7 +212,7 @@ function statusLabel(status: string): string {
 }
 
 async function load() {
-  if (!props.sectionId) {
+  if (!activeSectionId.value) {
     activities.value = [];
     return;
   }
@@ -199,7 +220,7 @@ async function load() {
   loadError.value = '';
   try {
     const { ok, status, data } = await api.get<{ activities?: ActivityItem[]; error?: string }>(
-      `/api/special-activities?section_id=${encodeURIComponent(props.sectionId)}`,
+      `/api/special-activities?section_id=${encodeURIComponent(activeSectionId.value)}`,
     );
     if (!ok) {
       loadError.value = errorMessage(data, `Error ${status}`);
@@ -224,7 +245,7 @@ async function create() {
     const { ok, status, data } = await api.post<{ activity?: ActivityItem; error?: string }>(
       '/api/special-activities',
       {
-        section_id: props.sectionId,
+        section_id: activeSectionId.value,
         assignment_id: form.assignmentId,
         title: form.title || undefined,
         mode: form.mode,
@@ -254,7 +275,38 @@ function openTeacher(activity: ActivityItem) {
   void router.push({ name: 'special_activity_teacher', params: { id: activity.id } });
 }
 
-watch(() => props.sectionId, () => {
+async function closeActivity(activity: ActivityItem) {
+  const confirmed = await dialog.confirm(
+    `¿Cerrar completamente "${activity.title}"? Se eliminarán la actividad, sus preguntas, respuestas y participantes. Esta acción no se puede deshacer.`,
+  );
+  if (!confirmed) return;
+  closingId.value = activity.id;
+  loadError.value = '';
+  try {
+    const { ok, status, data } = await api.delete<{ error?: string }>(`/api/special-activities/${encodeURIComponent(activity.id)}`);
+    if (!ok) {
+      loadError.value = errorMessage(data, `Error ${status}`);
+      return;
+    }
+    activities.value = activities.value.filter((a) => a.id !== activity.id);
+  } catch (err) {
+    loadError.value = err instanceof Error ? err.message : String(err);
+  } finally {
+    closingId.value = '';
+  }
+}
+
+watch(() => props.sectionId, (value) => {
+  if (value) activeSectionId.value = value;
+});
+
+watch(sectionOptions, (list) => {
+  if (!list.some((sec) => String(sec.id) === activeSectionId.value)) {
+    activeSectionId.value = list[0] ? String(list[0].id) : '';
+  }
+}, { immediate: true });
+
+watch(activeSectionId, () => {
   form.assignmentId = '';
   void load();
 }, { immediate: true });
@@ -295,6 +347,17 @@ watch(compatibleOptions, (options) => {
 .sa-error { color: var(--error-color, #dc2626); font-size: .86rem; margin: 8px 0; }
 .sa-muted { color: var(--text-secondary); font-size: .9rem; }
 .sa-list-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.sa-section-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+.sa-section-filter label { font-size: .85rem; font-weight: 700; color: var(--text-primary); }
+.sa-section-filter select {
+  padding: 9px 12px; border-radius: 10px; border: 1px solid var(--glass-border);
+  background: var(--glass-bg); color: var(--text-primary); min-width: 200px;
+}
 .sa-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
 .sa-card {
   border: 1px solid var(--glass-border);
@@ -325,8 +388,14 @@ watch(compatibleOptions, (options) => {
 }
 .sa-badge.is-finished { color: var(--text-secondary); background: var(--secondary-container); border-color: var(--glass-border); }
 .sa-card-participants { font-size: .82rem; color: var(--text-secondary); margin: 10px 0; }
-.sa-card-actions { display: flex; gap: 8px; }
+.sa-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .sa-card-actions .btn-primary, .sa-card-actions .btn-secondary { flex: 1; }
+.sa-card-actions .sa-close-btn {
+  flex-basis: 100%;
+  color: var(--error-color, #dc2626);
+  border-color: color-mix(in srgb, var(--error-color, #dc2626) 35%, var(--glass-border));
+}
+.sa-card-actions .sa-close-btn:disabled { opacity: .6; cursor: default; }
 @keyframes sat-rise {
   from { opacity: 0; transform: translate3d(0, 10px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }

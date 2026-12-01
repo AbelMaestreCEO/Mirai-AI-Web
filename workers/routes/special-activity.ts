@@ -238,6 +238,7 @@ export async function handleSpecialActivityApi(
   if (idMatch) {
     const [, id, action] = idMatch;
     if (!action && request.method === 'GET') return getActivityState(request, env, id, corsHeaders);
+    if (!action && request.method === 'DELETE') return deleteActivity(request, env, id, corsHeaders);
     if (action && request.method === 'POST') {
       switch (action) {
         case 'join': return joinActivity(request, env, id, corsHeaders);
@@ -719,6 +720,24 @@ async function finishActivity(request: Request, env: Env, id: string, corsHeader
     await applyActivityGrades(activity, env).catch((error: any) => {
       console.warn('Actividad especial: no se pudieron aplicar las notas â€”', error?.message ?? error);
     });
+  }
+  return jsonResponse({ ok: true }, 200, corsHeaders);
+}
+
+async function deleteActivity(request: Request, env: Env, id: string, corsHeaders: Record<string, string>): Promise<Response> {
+  const result = await requireManager(request, env, id, corsHeaders);
+  if ('error' in result) return result.error;
+
+  const statements = [
+    'DELETE FROM special_activity_answers WHERE activity_id = ?',
+    'DELETE FROM special_activity_results WHERE activity_id = ?',
+    'DELETE FROM special_activity_participants WHERE activity_id = ?',
+    'DELETE FROM special_activity_teams WHERE activity_id = ?',
+    'DELETE FROM special_activity_questions WHERE activity_id = ?',
+    'DELETE FROM special_activities WHERE id = ?',
+  ];
+  for (const sql of statements) {
+    await env.MIRAI_AI_DB.prepare(sql).bind(id).run();
   }
   return jsonResponse({ ok: true }, 200, corsHeaders);
 }

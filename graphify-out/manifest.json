@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/ClassroomAdminPage.vue": {
-    "mtime": 1795999189.9107108,
-    "seen": 1795999341.738918,
-    "ast_hash": "571616c173f979a0c121a909bc595611",
+    "mtime": 1796084948.5434835,
+    "seen": 1796085025.22965,
+    "ast_hash": "d521a69e37415565888b35519cd4a192",
     "semantic_hash": ""
   },
   "frontend/src/pages/ClassroomDetailsPage.vue": {
@@ -2226,9 +2226,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/SpecialActivitiesPanel.vue": {
-    "mtime": 1796078726.098704,
-    "seen": 1796078803.2542825,
-    "ast_hash": "48ff806822b23ddea6d6f3a2eaae4d18",
+    "mtime": 1796084967.95055,
+    "seen": 1796085025.2184339,
+    "ast_hash": "068988ab0dccc7dcbe687a95b844c52e",
     "semantic_hash": ""
   },
   "frontend/src/pages/SpecialActivityStudentPage.vue": {
@@ -2244,9 +2244,9 @@
     "semantic_hash": ""
   },
   "workers/routes/special-activity.ts": {
-    "mtime": 1795999313.9417515,
-    "seen": 1795999341.747898,
-    "ast_hash": "f4bc8d528a0eb2a729a92ae88056ee28",
+    "mtime": 1796084857.3745048,
+    "seen": 1796085025.2498512,
+    "ast_hash": "4c3fc736541dbf28a5d585760f675674",
     "semantic_hash": ""
   }
 }

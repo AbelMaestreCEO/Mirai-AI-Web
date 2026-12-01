@@ -41,6 +41,13 @@
         </svg>
         <input id="dashboard-search" type="text" placeholder="Buscar tareas o estudiantes..." autocomplete="off">
       </div>
+      <div class="form-group" style="min-width: 180px; margin-bottom: 0;">
+        <label for="task-section-filter" style="font-size: 0.8rem;">Filtrar por sección</label>
+        <select id="task-section-filter" v-model="taskSectionFilter" style="margin-top: 6px;">
+          <option value="">Todas las secciones</option>
+          <option v-for="sec in courseSections" :key="sec.id" :value="String(sec.id)">{{ sec.name }}</option>
+        </select>
+      </div>
       <button class="btn-primary" @click="newTask">➕ Nueva Tarea</button>
     </div>
 
@@ -633,6 +640,7 @@
       <div id="tab-special" class="admin-tab-content" :class="{ active: tab === 'special' }">
         <SpecialActivitiesPanel
           :section-id="currentSection ? String(currentSection.id) : ''"
+          :sections="courseSections"
           :assignment-options="classTasks"
           :default-points="20"
         />
@@ -1023,6 +1031,7 @@ function selectCourse(course: Course) {
   planForm.courseId = String(course.id);
   planForm.sectionIds = [];
   conceptAssignment.value = '';
+  taskSectionFilter.value = '';
   selectedSection.value = '';
   currentSection.value = null;
   sectionStudents.items = [];
@@ -1036,6 +1045,7 @@ function selectCourse(course: Course) {
 function backToClasses() {
   selectedCourseId.value = '';
   conceptAssignment.value = '';
+  taskSectionFilter.value = '';
   currentSection.value = null;
   selectedSection.value = '';
   sectionStudents.items = [];
@@ -1167,8 +1177,13 @@ async function createCourse() {
 // ── Tareas ────────────────────────────────────────────────────────────────
 const taskForm = reactive({ title: '', courseId: '', description: '', due: '', score: '100', submissionType: 'document', gradingMode: 'summative' });
 const taskError = ref('');
+const taskSectionFilter = ref('');
 const tasks = reactive({ state: 'loading' as 'loading' | 'ready' | 'error', items: [] as Task[] });
-const filteredTasks = computed(() => classTasks.value);
+const filteredTasks = computed(() => {
+  const section = taskSectionFilter.value;
+  if (!section) return classTasks.value;
+  return classTasks.value.filter((t) => t.section_id != null && String(t.section_id) === section);
+});
 const studentCounts = reactive<Record<string, number>>({});
 
 interface TaskModeOption {
