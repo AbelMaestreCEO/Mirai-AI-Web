@@ -1410,9 +1410,9 @@
     "semantic_hash": ""
   },
   "frontend/src/lib/game.ts": {
-    "mtime": 1795913197.8738832,
-    "seen": 1795913465.1275795,
-    "ast_hash": "9a7ad947541042eef1a6a2aa2448d616",
+    "mtime": 1796149378.4831047,
+    "seen": 1796149552.6733174,
+    "ast_hash": "5026cbd40b0334c4344da4d72f19b96e",
     "semantic_hash": ""
   },
   "frontend/src/pages/GameLobbyPage.vue": {
@@ -1584,9 +1584,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/UnoRoomPage.vue": {
-    "mtime": 1795913396.7803001,
-    "seen": 1795913465.1398244,
-    "ast_hash": "befa7a531f2c885a955f5b72f5ca5921",
+    "mtime": 1796149459.2539332,
+    "seen": 1796149552.6933131,
+    "ast_hash": "91eea51edd7386dce7328f83a84f5643",
     "semantic_hash": ""
   },
   "workers/durable/UnoRoom.ts": {
@@ -1596,9 +1596,9 @@
     "semantic_hash": ""
   },
   "workers/lib/uno-engine.ts": {
-    "mtime": 1795913160.757595,
-    "seen": 1795913465.147656,
-    "ast_hash": "aff55f222dec131bd77943d1286d110f",
+    "mtime": 1796149378.1385772,
+    "seen": 1796149552.704795,
+    "ast_hash": "919df483ad8eac381743c33259e8b400",
     "semantic_hash": ""
   },
   "uno-like.md": {
@@ -1949,72 +1949,6 @@
     "ast_hash": "1e0c6ea39edef7d41ee94de8103de572",
     "semantic_hash": ""
   },
-  "public/cards/celeste-1.jpg": {
-    "mtime": 1795534071.342554,
-    "seen": 1795545060.6292243,
-    "ast_hash": "6843769e29ca5fa3c4d71e5f14171240",
-    "semantic_hash": ""
-  },
-  "public/cards/celeste-2.jpg": {
-    "mtime": 1795534080.3414247,
-    "seen": 1795545060.6292276,
-    "ast_hash": "0b4b425ae9273c9f03d00a683747936e",
-    "semantic_hash": ""
-  },
-  "public/cards/celeste-3.jpg": {
-    "mtime": 1795534089.450033,
-    "seen": 1795545060.6292298,
-    "ast_hash": "f1e4a66ddea6b42e806377a44b4c0580",
-    "semantic_hash": ""
-  },
-  "public/cards/celeste-4.jpg": {
-    "mtime": 1795534262.2870774,
-    "seen": 1795545060.6292322,
-    "ast_hash": "be17a02d5b167af330fb111f75f0759d",
-    "semantic_hash": ""
-  },
-  "public/cards/celeste-5.jpg": {
-    "mtime": 1795534270.001896,
-    "seen": 1795545060.6292338,
-    "ast_hash": "5beb28a1b985df54c12686810f522b20",
-    "semantic_hash": ""
-  },
-  "public/cards/celeste-6.jpg": {
-    "mtime": 1795534279.3507507,
-    "seen": 1795545060.6292372,
-    "ast_hash": "9c0383fd3c9ffbc7baada4ce5d4ce9af",
-    "semantic_hash": ""
-  },
-  "public/cards/celeste-7.jpg": {
-    "mtime": 1795534287.3139985,
-    "seen": 1795545060.6292388,
-    "ast_hash": "27a6e4e4df6131ef8ea2418b5c62f354",
-    "semantic_hash": ""
-  },
-  "public/cards/celeste-8.jpg": {
-    "mtime": 1795534297.4717271,
-    "seen": 1795545060.6292398,
-    "ast_hash": "313fc0a252484f58faa683b5ca8f0c0b",
-    "semantic_hash": ""
-  },
-  "public/cards/celeste-9.jpg": {
-    "mtime": 1795534309.137574,
-    "seen": 1795545060.6292417,
-    "ast_hash": "bd39756c3f10e8c264f000d84a53d2ea",
-    "semantic_hash": ""
-  },
-  "public/cards/celeste-reverse.jpg": {
-    "mtime": 1795546271.2918158,
-    "seen": 1795546453.4365504,
-    "ast_hash": "37664ad9baa90437f3ef9d6928fa3c73",
-    "semantic_hash": ""
-  },
-  "public/cards/celeste-skip.jpg": {
-    "mtime": 1795546280.217724,
-    "seen": 1795546453.4365532,
-    "ast_hash": "1ff5feb21c88c42afbff3d0469578d42",
-    "semantic_hash": ""
-  },
   "public/cards/rosa-1.jpg": {
     "mtime": 1795533793.08059,
     "seen": 1795545060.6292467,
@@ -2177,12 +2111,6 @@
     "ast_hash": "0d05ce0dc12ec0f1ad2efa7d048c1790",
     "semantic_hash": ""
   },
-  "public/cards/celeste-plus2.jpg": {
-    "mtime": 1795546305.0774827,
-    "seen": 1795546453.4365454,
-    "ast_hash": "3d053a1ec9300cef4c8f00cd1b4b1553",
-    "semantic_hash": ""
-  },
   "public/cards/rosa-plus2.jpg": {
     "mtime": 1795546239.549011,
     "seen": 1795546453.4393883,
@@ -2247,6 +2175,156 @@
     "mtime": 1796084857.3745048,
     "seen": 1796085025.2498512,
     "ast_hash": "4c3fc736541dbf28a5d585760f675674",
+    "semantic_hash": ""
+  },
+  "carta-uno/+2 amarillo.jpg": {
+    "mtime": 1796149036.4474096,
+    "seen": 1796149552.733381,
+    "ast_hash": "5e72589ece6ee20be86df740199351de",
+    "semantic_hash": ""
+  },
+  "carta-uno/1 amarillo.jpg": {
+    "mtime": 1796148949.7229693,
+    "seen": 1796149552.7343063,
+    "ast_hash": "9d07b925560f116fd9f6dedc5b49c806",
+    "semantic_hash": ""
+  },
+  "carta-uno/2 amarillo.jpg": {
+    "mtime": 1796148958.2777267,
+    "seen": 1796149552.7357845,
+    "ast_hash": "f896357f9240cf19c7eefd0fde861a23",
+    "semantic_hash": ""
+  },
+  "carta-uno/3 amarillo.jpg": {
+    "mtime": 1796148967.42592,
+    "seen": 1796149552.7372477,
+    "ast_hash": "2528a541c07d7d74e34a4bae67f3eb99",
+    "semantic_hash": ""
+  },
+  "carta-uno/4 amarillo.jpg": {
+    "mtime": 1796148977.6946557,
+    "seen": 1796149552.7394714,
+    "ast_hash": "be63122ccd62b8401c3e2684cd6fdea9",
+    "semantic_hash": ""
+  },
+  "carta-uno/5 amarillo.jpg": {
+    "mtime": 1796148986.383803,
+    "seen": 1796149552.7411907,
+    "ast_hash": "ecd1f71f90387a8483377659886c89f8",
+    "semantic_hash": ""
+  },
+  "carta-uno/6 amarillo.jpg": {
+    "mtime": 1796148996.247917,
+    "seen": 1796149552.7428994,
+    "ast_hash": "1d3da25e509c635f7b58e44e41ab200a",
+    "semantic_hash": ""
+  },
+  "carta-uno/7 amarillo.jpg": {
+    "mtime": 1796149005.3580008,
+    "seen": 1796149552.7457805,
+    "ast_hash": "b9dfcb88e9183b5c13a4078c893671cd",
+    "semantic_hash": ""
+  },
+  "carta-uno/8 amarillo.jpg": {
+    "mtime": 1796149014.568536,
+    "seen": 1796149552.7472744,
+    "ast_hash": "f4171041ec36b2df578a9ce818f55b56",
+    "semantic_hash": ""
+  },
+  "carta-uno/9 amarillo.jpg": {
+    "mtime": 1796149024.4516835,
+    "seen": 1796149552.7487223,
+    "ast_hash": "eddab01739f695f537a4c77588a18e90",
+    "semantic_hash": ""
+  },
+  "carta-uno/bloqueo amarillo.jpg": {
+    "mtime": 1796149048.070334,
+    "seen": 1796149552.750407,
+    "ast_hash": "42bcc3cb63e38eb3db2abf11b2b57497",
+    "semantic_hash": ""
+  },
+  "carta-uno/reversa amarillo.jpg": {
+    "mtime": 1796149057.763075,
+    "seen": 1796149552.7526336,
+    "ast_hash": "6c07eb1c93abbc05dffeac64c3a02f04",
+    "semantic_hash": ""
+  },
+  "public/cards/amarillo-1.jpg": {
+    "mtime": 1796148949.7229693,
+    "seen": 1796149552.7549126,
+    "ast_hash": "9d07b925560f116fd9f6dedc5b49c806",
+    "semantic_hash": ""
+  },
+  "public/cards/amarillo-2.jpg": {
+    "mtime": 1796148958.2777267,
+    "seen": 1796149552.7549167,
+    "ast_hash": "f896357f9240cf19c7eefd0fde861a23",
+    "semantic_hash": ""
+  },
+  "public/cards/amarillo-3.jpg": {
+    "mtime": 1796148967.42592,
+    "seen": 1796149552.7549188,
+    "ast_hash": "2528a541c07d7d74e34a4bae67f3eb99",
+    "semantic_hash": ""
+  },
+  "public/cards/amarillo-4.jpg": {
+    "mtime": 1796148977.6946557,
+    "seen": 1796149552.7549214,
+    "ast_hash": "be63122ccd62b8401c3e2684cd6fdea9",
+    "semantic_hash": ""
+  },
+  "public/cards/amarillo-5.jpg": {
+    "mtime": 1796148986.383803,
+    "seen": 1796149552.7549243,
+    "ast_hash": "ecd1f71f90387a8483377659886c89f8",
+    "semantic_hash": ""
+  },
+  "public/cards/amarillo-6.jpg": {
+    "mtime": 1796148996.247917,
+    "seen": 1796149552.7549274,
+    "ast_hash": "1d3da25e509c635f7b58e44e41ab200a",
+    "semantic_hash": ""
+  },
+  "public/cards/amarillo-7.jpg": {
+    "mtime": 1796149005.3580008,
+    "seen": 1796149552.7549298,
+    "ast_hash": "b9dfcb88e9183b5c13a4078c893671cd",
+    "semantic_hash": ""
+  },
+  "public/cards/amarillo-8.jpg": {
+    "mtime": 1796149014.568536,
+    "seen": 1796149552.7549317,
+    "ast_hash": "f4171041ec36b2df578a9ce818f55b56",
+    "semantic_hash": ""
+  },
+  "public/cards/amarillo-9.jpg": {
+    "mtime": 1796149024.4516835,
+    "seen": 1796149552.7549336,
+    "ast_hash": "eddab01739f695f537a4c77588a18e90",
+    "semantic_hash": ""
+  },
+  "public/cards/amarillo-plus2.jpg": {
+    "mtime": 1796149036.4474096,
+    "seen": 1796149552.7549362,
+    "ast_hash": "5e72589ece6ee20be86df740199351de",
+    "semantic_hash": ""
+  },
+  "public/cards/amarillo-reverse.jpg": {
+    "mtime": 1796149057.763075,
+    "seen": 1796149552.7549384,
+    "ast_hash": "6c07eb1c93abbc05dffeac64c3a02f04",
+    "semantic_hash": ""
+  },
+  "public/cards/amarillo-skip.jpg": {
+    "mtime": 1796149048.070334,
+    "seen": 1796149552.7549407,
+    "ast_hash": "42bcc3cb63e38eb3db2abf11b2b57497",
+    "semantic_hash": ""
+  },
+  "public/cards/mesa.jpg": {
+    "mtime": 1795912688.3140242,
+    "seen": 1796149552.75935,
+    "ast_hash": "a45fb83298d3d237bdaf85cf0ee6948d",
     "semantic_hash": ""
   }
 }

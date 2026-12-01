@@ -201,42 +201,88 @@
       </template>
 
       <!-- Fin de partida -->
-      <section v-if="state.status === 'finished'" class="game-card game-over" role="status">
-        <h2>Partida terminada</h2>
-        <p v-if="winnerName">Ganó <strong>{{ winnerName }}</strong> 🎉</p>
-        <div v-if="finalStats" class="my-score">
-          <p>
-            Nota: <strong>{{ finalStats.finalPercent }}%</strong>
-            <span class="muted small">
-              (quiz {{ finalStats.quizPercent }}% · posición {{ finalStats.placementPercent }}%)
-            </span>
-          </p>
-          <p v-if="(finalStats.penalty ?? 0) > 0" class="muted small">
-            Penalización carta «?»: <strong>-{{ finalStats.penalty }}%</strong>
-          </p>
-          <p v-if="!isFormative" class="muted small">Puntuación: {{ finalStats.score }}</p>
-        </div>
-        <ul class="player-list">
-          <li v-for="p in rankedPlayers" :key="p.id" class="player-item">
-            <span class="player-name">{{ p.nickname }}</span>
-            <span class="muted small">{{ p.handCount }} cartas</span>
-          </li>
-        </ul>
-        <div v-if="review.length" class="game-review">
-          <h3>Repaso de errores</h3>
-          <div v-for="(item, i) in review" :key="`review-${i}`" class="review-item">
-            <p class="review-question">{{ item.question }}</p>
-            <p class="muted small">
-              Correcta: <strong>{{ optionLetter(item.correctIndex) }}. {{ item.options[item.correctIndex] }}</strong>
+      <div
+        v-if="state.status === 'finished'"
+        class="results-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="results-title"
+      >
+        <div class="results-card" :class="isVictory ? 'is-win' : 'is-lose'">
+          <div class="results-hero">
+            <span class="results-emoji" aria-hidden="true">{{ isVictory ? '🏆' : '🎯' }}</span>
+            <h2 id="results-title" class="results-title">{{ isVictory ? '¡Victoria!' : 'Derrota' }}</h2>
+            <p class="results-subtitle">
+              <template v-if="isVictory">Te quedaste sin cartas y ganaste la partida.</template>
+              <template v-else-if="winnerName">Ganó <strong>{{ winnerName }}</strong>. ¡Buen intento!</template>
+              <template v-else>Partida terminada.</template>
             </p>
-            <p v-if="item.explanation" class="muted small">💡 {{ item.explanation }}</p>
-            <p v-if="item.concept" class="muted small">🎯 Concepto: {{ item.concept }}</p>
           </div>
+
+          <div v-if="finalStats" class="results-score">
+            <div class="score-ring">
+              <span class="score-value">{{ finalStats.finalPercent }}%</span>
+              <span class="score-label">Nota final</span>
+            </div>
+            <div class="score-detail">
+              <p>Quiz <strong>{{ finalStats.quizPercent }}%</strong></p>
+              <p>Posición <strong>{{ finalStats.placementPercent }}%</strong></p>
+              <p v-if="(finalStats.penalty ?? 0) > 0">Penalización «?» <strong>-{{ finalStats.penalty }}%</strong></p>
+              <p v-if="!isFormative">Puntuación <strong>{{ finalStats.score }}</strong></p>
+            </div>
+          </div>
+
+          <div class="results-ranking">
+            <h3>Clasificación</h3>
+            <ol class="ranking-list">
+              <li
+                v-for="(p, i) in rankedPlayers"
+                :key="p.id"
+                class="ranking-row"
+                :class="{ me: p.id === you }"
+              >
+                <span class="ranking-pos">{{ i + 1 }}</span>
+                <span class="ranking-name">
+                  {{ p.nickname }}
+                  <span v-if="p.id === you" class="you-badge">Tú</span>
+                </span>
+                <span class="ranking-cards">{{ p.handCount }} cartas</span>
+              </li>
+            </ol>
+          </div>
+
+          <div v-if="review.length" class="results-review">
+            <h3>Repaso de errores</h3>
+            <div v-for="(item, i) in review" :key="`review-${i}`" class="review-item">
+              <p class="review-question">{{ item.question }}</p>
+              <p class="muted small">
+                Correcta: <strong>{{ optionLetter(item.correctIndex) }}. {{ item.options[item.correctIndex] }}</strong>
+              </p>
+              <p v-if="item.explanation" class="muted small">💡 {{ item.explanation }}</p>
+              <p v-if="item.concept" class="muted small">🎯 Concepto: {{ item.concept }}</p>
+            </div>
+          </div>
+          <p v-else class="muted small">Sin errores en esta partida. 🎉</p>
+
+          <button class="btn-primary results-btn" type="button" @click="leaveRoom">Volver al lobby</button>
         </div>
-        <p v-else class="muted small">Sin errores en esta partida. 🎉</p>
-        <button class="btn-secondary" type="button" @click="leaveRoom">Volver al lobby</button>
-      </section>
+      </div>
     </template>
+
+    <!-- Pantalla de carga de la partida -->
+    <div v-if="loading.active && !loading.done" class="loading-overlay" role="status" aria-live="polite">
+      <div class="loading-card">
+        <div class="loading-deck" aria-hidden="true">
+          <span v-for="i in 5" :key="i" class="loading-card-back" :style="{ '--i': i }" />
+        </div>
+        <h2 class="loading-title">Preparando la mesa…</h2>
+        <p class="loading-subtitle">Repartiendo las cartas y cargando las imágenes.</p>
+        <div class="loading-bar">
+          <span class="loading-bar-fill" :style="{ width: `${loadingPercent}%` }" />
+        </div>
+        <span class="loading-percent">{{ loadingPercent }}%</span>
+      </div>
+    </div>
 
     <!-- Pregunta privada -->
     <div v-if="activeQuestion" class="question-overlay" role="dialog" aria-modal="true" aria-labelledby="uno-q-title">
@@ -331,7 +377,17 @@ import {
   type UnoState,
 } from '@/lib/game';
 
-const UNO_COLORS: UnoColor[] = ['azul', 'celeste', 'rosa', 'verde'];
+const UNO_COLORS: UnoColor[] = ['azul', 'amarillo', 'rosa', 'verde'];
+
+const CARD_IMAGE_COLORS = ['azul', 'amarillo', 'rosa', 'verde'];
+const CARD_IMAGE_VALUES = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'skip', 'reverse', 'plus2'];
+const CARD_ASSETS = [
+  '/cards/mesa.jpg',
+  '/cards/atras.jpg',
+  '/cards/plus4.jpg',
+  '/cards/pregunta.jpg',
+  ...CARD_IMAGE_COLORS.flatMap((color) => CARD_IMAGE_VALUES.map((value) => `/cards/${color}-${value}.jpg`)),
+];
 
 const route = useRoute();
 const router = useRouter();
@@ -359,10 +415,12 @@ const finalStats = ref<UnoFinalStats | null>(null);
 const colorPickerCard = ref<UnoCard | null>(null);
 const toasts = ref<Toast[]>([]);
 const brokenAvatars = reactive(new Set<string>());
+const loading = reactive({ active: false, done: false, loaded: 0, total: 0 });
 
 let socket: GameSocket | null = null;
 let ticker: number | null = null;
 let toastId = 0;
+let preloadPromise: Promise<void> | null = null;
 const toastTimers = new Map<number, number>();
 
 const playablePlayers = computed(() => state.value?.players.filter((p) => p.role === 'player') ?? []);
@@ -378,6 +436,10 @@ const winnerName = computed(() => {
 });
 const rankedPlayers = computed(() =>
   [...playablePlayers.value].sort((a, b) => a.handCount - b.handCount),
+);
+const isVictory = computed(() => !!you.value && state.value?.winnerId === you.value);
+const loadingPercent = computed(() =>
+  loading.total ? Math.round((loading.loaded / loading.total) * 100) : 0,
 );
 
 const opponents = computed(() => playablePlayers.value.filter((p) => p.id !== you.value));
@@ -477,6 +539,38 @@ onBeforeUnmount(() => {
 function handleStatus(status: SocketStatus, tries: number): void {
   socketStatus.value = status;
   attempt.value = tries;
+}
+
+function preloadCardAssets(): Promise<void> {
+  if (preloadPromise) return preloadPromise;
+  loading.total = CARD_ASSETS.length;
+  loading.loaded = 0;
+  const startedAt = Date.now();
+  const loadOne = (src: string) =>
+    new Promise<void>((resolve) => {
+      const img = new Image();
+      const finish = () => {
+        loading.loaded += 1;
+        resolve();
+      };
+      img.onload = finish;
+      img.onerror = finish;
+      img.src = src;
+    });
+  preloadPromise = Promise.all(CARD_ASSETS.map(loadOne)).then(async () => {
+    const elapsed = Date.now() - startedAt;
+    if (elapsed < 600) await new Promise((resolve) => setTimeout(resolve, 600 - elapsed));
+    loading.done = true;
+  });
+  return preloadPromise;
+}
+
+function maybeShowLoading(): void {
+  const status = state.value?.status;
+  if ((status === 'playing' || status === 'question') && !loading.done && !loading.active) {
+    loading.active = true;
+    void preloadCardAssets();
+  }
 }
 
 function handleMessage(message: GameMessage): void {
@@ -605,6 +699,7 @@ function handleMessage(message: GameMessage): void {
     case 'pong':
       return;
   }
+  maybeShowLoading();
 }
 
 function errorText(code?: string): string {
@@ -731,7 +826,7 @@ function colorClass(color: UnoColor | 'wild'): string {
 function colorName(color: UnoColor | 'wild'): string {
   switch (color) {
     case 'azul': return 'Azul';
-    case 'celeste': return 'Celeste';
+    case 'amarillo': return 'Amarillo';
     case 'rosa': return 'Rosa';
     case 'verde': return 'Verde';
     default: return 'Comodín';
@@ -765,7 +860,7 @@ void UNO_COLORS;
   color: var(--text-primary);
   --bad: #b3261e;
   --card-azul: #1e88e5;
-  --card-celeste: #4fc3f7;
+  --card-amarillo: #fdd835;
   --card-rosa: #e5397a;
   --card-verde: #43a047;
 }
@@ -849,31 +944,15 @@ void UNO_COLORS;
   border-radius: 26px;
   overflow: hidden;
   background:
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 2px, rgba(255, 255, 255, 0.02) 2px 5px),
+    url('/cards/mesa.jpg') center / cover no-repeat,
     radial-gradient(ellipse at 50% 40%, #5a3820 0%, #3a2414 55%, #241609 100%);
   box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55);
   isolation: isolate;
 }
 
+/* La imagen de la mesa ya incluye el tapete y el marco dorado. */
 .table-surface {
-  position: absolute;
-  inset: 6% 4% 9% 4%;
-  z-index: 0;
-  border-radius: 50% / 46%;
-  background: radial-gradient(ellipse at 50% 30%, #ef3540 0%, #cf1d2a 45%, #9f101b 100%);
-  box-shadow:
-    inset 0 0 0 5px #f0d49a,
-    inset 0 0 0 11px #a97a2b,
-    inset 0 18px 44px rgba(0, 0, 0, 0.28),
-    0 14px 40px rgba(0, 0, 0, 0.5);
-}
-
-.table-surface::after {
-  content: '';
-  position: absolute;
-  inset: 12px;
-  border-radius: inherit;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: none;
 }
 
 .table-hud {
@@ -1215,11 +1294,11 @@ void UNO_COLORS;
 }
 
 .uno-azul { background: var(--card-azul); }
-.uno-celeste { background: var(--card-celeste); color: #00303f; }
+.uno-amarillo { background: var(--card-amarillo); color: #3a2c00; }
 .uno-rosa { background: var(--card-rosa); }
 .uno-verde { background: var(--card-verde); }
 .uno-wild {
-  background: conic-gradient(from 0deg, var(--card-azul), var(--card-celeste), var(--card-rosa), var(--card-verde), var(--card-azul));
+  background: conic-gradient(from 0deg, var(--card-azul), var(--card-amarillo), var(--card-rosa), var(--card-verde), var(--card-azul));
 }
 
 .hand-head {
@@ -1552,7 +1631,7 @@ void UNO_COLORS;
   cursor: pointer;
 }
 
-.color-option.uno-celeste { color: #00303f; }
+.color-option.uno-amarillo { color: #3a2c00; }
 
 .btn-primary,
 .btn-secondary {
@@ -1582,6 +1661,213 @@ void UNO_COLORS;
 }
 
 .link-btn.danger { color: var(--bad); }
+
+/* Pantalla de carga */
+.loading-overlay,
+.results-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 16px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(58, 36, 20, 0.92), rgba(18, 11, 6, 0.97));
+  animation: uno-overlay-in 0.2s ease-out both;
+}
+
+.loading-card {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 22px;
+  border-radius: 22px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+
+.loading-deck {
+  position: relative;
+  width: 84px;
+  height: 116px;
+}
+
+.loading-card-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: url('/cards/atras.jpg') center / cover no-repeat;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  transform-origin: 50% 90%;
+  animation: uno-shuffle 1.1s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@keyframes uno-shuffle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(calc((var(--i, 0) - 3) * 4deg)); }
+}
+
+.loading-title { font-size: 1.25rem; font-weight: 700; }
+.loading-subtitle { font-size: 0.9rem; color: var(--text-secondary); }
+
+.loading-bar {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--secondary-container);
+  overflow: hidden;
+}
+
+.loading-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-gradient);
+  transition: width 0.2s ease;
+}
+
+.loading-percent {
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+/* Fin de partida: pantalla completa */
+.results-overlay {
+  place-items: start center;
+  overflow-y: auto;
+}
+
+.results-card {
+  position: relative;
+  width: min(560px, 100%);
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px 20px 22px;
+  border-radius: 22px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.5);
+  animation: uno-card-in 0.28s ease-out both;
+}
+
+.results-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  border-radius: 22px 22px 0 0;
+  background: var(--accent-gradient);
+}
+
+.results-card.is-win::before { background: linear-gradient(120deg, #43a047, #cddc39); }
+.results-card.is-lose::before { background: linear-gradient(120deg, #e53935, #ff9800); }
+
+.results-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.results-emoji { font-size: 2.6rem; line-height: 1; }
+.results-title { font-size: 1.6rem; font-weight: 800; }
+.results-card.is-win .results-title { color: #2e7d32; }
+.results-card.is-lose .results-title { color: #c62828; }
+[data-theme="dark"] .results-card.is-win .results-title { color: #a5d6a7; }
+[data-theme="dark"] .results-card.is-lose .results-title { color: #ef9a9a; }
+.results-subtitle { font-size: 0.95rem; color: var(--text-secondary); }
+
+.results-score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--secondary-container);
+}
+
+.score-ring {
+  flex: 0 0 auto;
+  width: 88px;
+  height: 88px;
+  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-gradient);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+}
+
+.score-value { font-size: 1.35rem; font-weight: 800; }
+.score-label { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.9; }
+.score-detail { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; }
+.score-detail p { margin: 0; }
+
+.results-ranking { display: flex; flex-direction: column; gap: 8px; }
+.results-ranking h3,
+.results-review h3 { font-size: 1rem; font-weight: 700; }
+
+.ranking-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+
+.ranking-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--secondary-container);
+}
+
+.ranking-row.me { outline: 2px solid var(--accent-color); }
+
+.ranking-pos {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  background: var(--glass-bg);
+}
+
+.ranking-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranking-cards { font-size: 0.8rem; color: var(--text-secondary); }
+
+.results-review {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.results-btn { width: 100%; margin-top: 4px; }
 
 .floating-toasts {
   position: fixed;
@@ -1641,6 +1927,11 @@ void UNO_COLORS;
   .question-card { padding: 18px 14px 16px; border-radius: 16px; }
   .question-card::before { border-radius: 16px 16px 0 0; }
   .question-text { font-size: 1.05rem; }
+  .results-card { padding: 20px 14px 18px; border-radius: 16px; }
+  .results-card::before { border-radius: 16px 16px 0 0; }
+  .results-title { font-size: 1.35rem; }
+  .results-emoji { font-size: 2.1rem; }
+  .results-review { max-height: 34vh; }
 }
 
 /* Animaciones suaves sin coste continuo: solo transform/opacity, y se apagan
@@ -1648,7 +1939,11 @@ void UNO_COLORS;
 @media (prefers-reduced-motion: reduce) {
   .question-overlay,
   .question-card,
-  .option-btn {
+  .option-btn,
+  .loading-overlay,
+  .loading-card-back,
+  .results-overlay,
+  .results-card {
     animation: none !important;
   }
 
