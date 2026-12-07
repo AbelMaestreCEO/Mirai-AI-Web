@@ -645,6 +645,47 @@
           :default-points="20"
         />
       </div>
+
+      <!-- TAB: Configuración de la clase -->
+      <div id="tab-config" class="admin-tab-content" :class="{ active: tab === 'config' }">
+        <div class="course-detail-header" style="margin-bottom: 24px; padding: 24px;">
+          <div class="course-detail-icon">⚙️</div>
+          <div class="course-detail-info">
+            <h2 class="course-detail-title" style="font-size:1.3rem;">Configuración de la clase</h2>
+            <p class="course-detail-description">Cambia el nombre de la clase o elimínala por completo.</p>
+          </div>
+        </div>
+
+        <div style="padding: 0 8px 24px; display: flex; flex-direction: column; gap: 16px;">
+          <div class="admin-config-card">
+            <div style="min-width:0;">
+              <h3 class="lessons-section-title" style="margin-top:0;">Nombre de la clase</h3>
+              <p style="color: var(--text-secondary); font-size: .88rem; margin: 0 0 14px;">
+                Actualmente se llama <strong style="color: var(--text-primary);">{{ selectedCourse?.title }}</strong>.
+              </p>
+            </div>
+            <button class="btn-primary" type="button" @click="renameCourse">✏️ Cambiar nombre</button>
+          </div>
+
+          <div class="admin-config-card admin-config-danger">
+            <div style="min-width:0;">
+              <h3 class="lessons-section-title" style="margin-top:0; color: var(--error-color, #dc2626);">Eliminar clase</h3>
+              <p style="color: var(--text-secondary); font-size: .88rem; margin: 0 0 14px; line-height: 1.5;">
+                Esta acción es permanente. Se borrarán <strong>todas las secciones</strong>, tareas, actividades especiales,
+                calificaciones y entregas de la clase, tanto para ti como para los estudiantes.
+              </p>
+            </div>
+            <button
+              class="action-btn btn-delete admin-delete-course-btn"
+              type="button"
+              :disabled="configCountdown > 0 || deletingCourse"
+              @click="deleteCourse"
+            >
+              {{ configCountdown > 0 ? `🔒 Espera ${configCountdown}s…` : (deletingCourse ? 'Eliminando…' : '🗑️ Eliminar clase') }}
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </main>
 
@@ -910,7 +951,7 @@ import { goToPage } from '@/lib/pages';
 import { useRealtime } from '@/lib/realtime';
 import { currentUser } from '@/lib/session';
 
-type Tab = 'classes' | 'info' | 'create' | 'list' | 'plans' | 'submissions' | 'concepts' | 'special';
+type Tab = 'classes' | 'info' | 'create' | 'list' | 'plans' | 'submissions' | 'concepts' | 'special' | 'config';
 type Id = number | string;
 
 interface Course {
@@ -992,6 +1033,7 @@ const CLASS_TABS: { id: Tab; label: string }[] = [
   { id: 'concepts', label: '📈 Conceptos' },
   { id: 'submissions', label: '📊 Trabajos' },
   { id: 'special', label: '⚡ Actividades especiales' },
+  { id: 'config', label: '⚙️ Configuración' },
 ];
 
 const router = useRouter();
@@ -1027,6 +1069,7 @@ const visiblePlans = computed(() =>
 
 function selectCourse(course: Course) {
   selectedCourseId.value = String(course.id);
+  stopConfigCountdown();
   taskForm.courseId = String(course.id);
   planForm.courseId = String(course.id);
   planForm.sectionIds = [];
@@ -1044,6 +1087,7 @@ function selectCourse(course: Course) {
 
 function backToClasses() {
   selectedCourseId.value = '';
+  stopConfigCountdown();
   conceptAssignment.value = '';
   taskSectionFilter.value = '';
   currentSection.value = null;
@@ -1127,6 +1171,8 @@ function switchTab(t: Tab) {
     return;
   }
   tab.value = t;
+  if (t === 'config') startConfigCountdown();
+  else stopConfigCountdown();
   if (t === 'list') void loadTasks();
   else if (t === 'plans') void loadPlans();
   else if (t === 'submissions') void loadSubmissions();
@@ -1171,6 +1217,85 @@ async function createCourse() {
     }
   } catch {
     dialog.alert('Error de conexión');
+  }
+}
+
+// ── Configuración de la clase ─────────────────────────────────────────────
+const configCountdown = ref(0);
+const deletingCourse = ref(false);
+let configTimer: ReturnType<typeof setInterval> | null = null;
+
+function stopConfigCountdown() {
+  if (configTimer) {
+    clearInterval(configTimer);
+    configTimer = null;
+  }
+  configCountdown.value = 0;
+}
+
+// La eliminación es irreversible: el botón queda bloqueado 10 s al entrar a la
+// pestaña para evitar borrados por un clic accidental.
+function startConfigCountdown() {
+  stopConfigCountdown();
+  configCountdown.value = 10;
+  configTimer = setInterval(() => {
+    configCountdown.value -= 1;
+    if (configCountdown.value <= 0) stopConfigCountdown();
+  }, 1000);
+}
+
+async function renameCourse() {
+  const course = selectedCourse.value;
+  if (!course) return;
+  const next = await dialog.prompt('Escribe el nuevo nombre de la clase:', {
+    title: 'Cambiar nombre',
+    defaultValue: course.title,
+    confirmText: 'Guardar',
+  });
+  if (next === null) return;
+  const title = next.trim();
+  if (!title) {
+    await dialog.alert('El nombre no puede estar vacío.');
+    return;
+  }
+  if (title === course.title) return;
+  try {
+    const { ok, data } = await api.post<{ error?: string }>('/api/update-course', { id: course.id, title });
+    if (!ok) {
+      await dialog.alert('❌ ' + errorMessage(data, 'No se pudo cambiar el nombre.'));
+      return;
+    }
+    await loadCourses();
+    await dialog.alert('✅ Nombre de la clase actualizado.');
+  } catch {
+    await dialog.alert('Error de conexión');
+  }
+}
+
+async function deleteCourse() {
+  const course = selectedCourse.value;
+  if (!course || configCountdown.value > 0 || deletingCourse.value) return;
+  const confirmed = await dialog.confirm(
+    `¿Eliminar definitivamente la clase "${course.title}"?\n\nSe borrarán todas sus secciones, tareas, actividades especiales, calificaciones y entregas, tanto para ti como para los estudiantes. Esta acción no se puede deshacer.`,
+    { title: 'Eliminar clase', tone: 'danger', confirmText: 'Eliminar clase', cancelText: 'Cancelar' },
+  );
+  if (!confirmed) return;
+  deletingCourse.value = true;
+  try {
+    const { ok, data } = await api.delete<{ error?: string }>(
+      `/api/delete-course?id=${encodeURIComponent(String(course.id))}`,
+    );
+    if (!ok) {
+      await dialog.alert('❌ ' + errorMessage(data, 'No se pudo eliminar la clase.'));
+      return;
+    }
+    backToClasses();
+    await loadCourses();
+    await dialog.alert('✅ Clase eliminada.');
+  } catch {
+    await dialog.alert('Error de conexión');
+  } finally {
+    deletingCourse.value = false;
   }
 }
 

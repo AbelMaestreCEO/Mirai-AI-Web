@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/ClassroomAdminPage.vue": {
-    "mtime": 1796601811.6760914,
-    "seen": 1796601896.9866338,
-    "ast_hash": "16350b7e47e0b57ca5be9a166aefa029",
+    "mtime": 1796605605.4222107,
+    "seen": 1796605704.3757503,
+    "ast_hash": "90e35995de3c8ce3588bd229d517dd4b",
     "semantic_hash": ""
   },
   "frontend/src/pages/ClassroomDetailsPage.vue": {
@@ -768,9 +768,9 @@
     "semantic_hash": ""
   },
   "workers/routes/classroom.ts": {
-    "mtime": 1795481611.4803865,
-    "seen": 1795481667.8365452,
-    "ast_hash": "69f01c0fc13692ecb0e37dc2c6269d7a",
+    "mtime": 1796605616.598504,
+    "seen": 1796605704.4152324,
+    "ast_hash": "347273a908c23ee34696082112244b6f",
     "semantic_hash": ""
   },
   "workers/routes/code-chat.ts": {

@@ -120,6 +120,42 @@
   opacity: 0.85;
 }
 
+/* Configuración de la clase */
+:where(body[data-page="classroom_admin"]) .admin-config-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background: var(--glass-bg);
+}
+
+:where(body[data-page="classroom_admin"]) .admin-config-danger {
+  border-color: var(--error-color, #dc2626);
+  background: color-mix(in srgb, var(--error-color, #dc2626) 8%, var(--glass-bg));
+}
+
+:where(body[data-page="classroom_admin"]) .admin-delete-course-btn {
+  flex: none;
+  padding: 10px 18px;
+  font-weight: 700;
+}
+
+:where(body[data-page="classroom_admin"]) .admin-delete-course-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+:where(body[data-page="classroom_admin"]) .admin-delete-course-btn:disabled:hover {
+  background: var(--glass-bg);
+  color: var(--text-primary);
+  border-color: var(--glass-border);
+}
+
 /* Selector de clases (vista principal) */
 :where(body[data-page="classroom_admin"]) .admin-class-grid {
   display: grid;

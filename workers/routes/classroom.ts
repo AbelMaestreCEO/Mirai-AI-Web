@@ -350,6 +350,114 @@ export async function handleClassroomApi(request: Request, env: Env, url: URL, p
     }
   }
 
+  // POST /api/update-course — cambia el nombre (y opcionalmente la descripción)
+  // de una clase del profesor.
+  if (path === '/api/update-course' && request.method === 'POST') {
+    const userDni = await requireProfessorAuth(request, env, corsHeaders);
+    if (!userDni || userDni instanceof Response) return userDni;
+
+    const { id, title, description } = await request.json<any>().catch(() => ({}));
+    if (!id) return jsonResponse({ error: 'ID requerido' }, 400, corsHeaders);
+    const newTitle = String(title || '').trim();
+    if (!newTitle) return jsonResponse({ error: 'El nombre de la clase es obligatorio' }, 400, corsHeaders);
+
+    const course = await env.MIRAI_AI_DB.prepare(
+      'SELECT id FROM user_courses WHERE id = ? AND UPPER(user_dni) = UPPER(?)'
+    ).bind(id, userDni).first<any>();
+    if (!course) return jsonResponse({ error: 'Clase no encontrada o no autorizada' }, 403, corsHeaders);
+
+    const duplicate = await env.MIRAI_AI_DB.prepare(
+      `SELECT id FROM user_courses
+        WHERE UPPER(user_dni) = UPPER(?)
+          AND LOWER(TRIM(title)) = LOWER(TRIM(?))
+          AND id != ?`,
+    ).bind(userDni, newTitle, id).first<any>();
+    if (duplicate) {
+      return jsonResponse({ error: 'Ya existe una clase con ese nombre para tu perfil' }, 409, corsHeaders);
+    }
+
+    try {
+      if (typeof description === 'string') {
+        await env.MIRAI_AI_DB.prepare(
+          'UPDATE user_courses SET title = ?, description = ? WHERE id = ? AND UPPER(user_dni) = UPPER(?)'
+        ).bind(newTitle, description, id, userDni).run();
+      } else {
+        await env.MIRAI_AI_DB.prepare(
+          'UPDATE user_courses SET title = ? WHERE id = ? AND UPPER(user_dni) = UPPER(?)'
+        ).bind(newTitle, id, userDni).run();
+      }
+      return jsonResponse({ success: true }, 200, corsHeaders);
+    } catch (error) {
+      console.error('Error actualizando curso:', error);
+      return jsonResponse({ error: 'Error al actualizar la clase' }, 500, corsHeaders);
+    }
+  }
+
+  // DELETE /api/delete-course?id=xxx — elimina la clase y todo su contenido:
+  // secciones, tareas, entregas, resultados de modos, errores de concepto,
+  // planes de evaluación, actividades especiales y reportes ligados a secciones.
+  if (path === '/api/delete-course' && request.method === 'DELETE') {
+    const userDni = await requireProfessorAuth(request, env, corsHeaders);
+    if (!userDni || userDni instanceof Response) return userDni;
+
+    const id = url.searchParams.get('id');
+    if (!id) return jsonResponse({ error: 'ID requerido' }, 400, corsHeaders);
+
+    const course = await env.MIRAI_AI_DB.prepare(
+      'SELECT id FROM user_courses WHERE id = ? AND UPPER(user_dni) = UPPER(?)'
+    ).bind(id, userDni).first<any>();
+    if (!course) return jsonResponse({ error: 'Clase no encontrada o no autorizada' }, 403, corsHeaders);
+
+    const assignmentFilter = '(SELECT id FROM assignments WHERE course_id = ?)';
+    const sectionFilter = '(SELECT id FROM sections WHERE course_id = ?)';
+    const specialFilter = '(SELECT id FROM special_activities WHERE course_id = ?)';
+    const reportFilter = `(SELECT id FROM reports WHERE section_id IN ${sectionFilter})`;
+
+    const statements = [
+      // Actividades especiales y sus dependencias.
+      `DELETE FROM special_activity_questions WHERE activity_id IN ${specialFilter}`,
+      `DELETE FROM special_activity_teams WHERE activity_id IN ${specialFilter}`,
+      `DELETE FROM special_activity_participants WHERE activity_id IN ${specialFilter}`,
+      `DELETE FROM special_activity_answers WHERE activity_id IN ${specialFilter}`,
+      `DELETE FROM special_activity_results WHERE activity_id IN ${specialFilter}`,
+      'DELETE FROM special_activities WHERE course_id = ?',
+      // Entregas y resultados de las tareas de la clase.
+      `DELETE FROM submissions WHERE assignment_id IN ${assignmentFilter}`,
+      `DELETE FROM assignment_students WHERE assignment_id IN ${assignmentFilter}`,
+      `DELETE FROM concept_errors WHERE assignment_id IN ${assignmentFilter}`,
+      `DELETE FROM task_mode_selections WHERE assignment_id IN ${assignmentFilter}`,
+      `DELETE FROM task_mode_results WHERE assignment_id IN ${assignmentFilter}`,
+      `DELETE FROM task_grade_claims WHERE assignment_id IN ${assignmentFilter}`,
+      'DELETE FROM assignments WHERE course_id = ?',
+      // Reportes y sus entregas (van ligados a la sección).
+      `DELETE FROM report_submissions WHERE report_id IN ${reportFilter}`,
+      `DELETE FROM reports WHERE section_id IN ${sectionFilter}`,
+      // Secciones y alumnos inscritos.
+      `DELETE FROM section_students WHERE section_id IN ${sectionFilter}`,
+      'DELETE FROM sections WHERE course_id = ?',
+      // Planes de evaluación y la clase.
+      'DELETE FROM evaluation_plans WHERE course_id = ?',
+      'DELETE FROM user_courses WHERE id = ? AND UPPER(user_dni) = UPPER(?)',
+    ];
+
+    try {
+      for (const sql of statements) {
+        // Solo el último DELETE filtra además por el profesor dueño.
+        const bind = sql.endsWith('UPPER(?)') ? [id, userDni] : [id];
+        try {
+          await env.MIRAI_AI_DB.prepare(sql).bind(...bind).run();
+        } catch (error) {
+          // Bases antiguas pueden no tener alguna de las tablas opcionales.
+          console.warn('Limpieza de curso (sentencia omitida):', (error as Error)?.message);
+        }
+      }
+      return jsonResponse({ success: true }, 200, corsHeaders);
+    } catch (error) {
+      console.error('Error eliminando curso:', error);
+      return jsonResponse({ error: 'Error al eliminar la clase' }, 500, corsHeaders);
+    }
+  }
+
   // Ruta: GET /api/professor-disputes
   if (path === '/api/professor-disputes' && request.method === 'GET') {
     const userDni = await requireProfessorAuth(request, env, corsHeaders);

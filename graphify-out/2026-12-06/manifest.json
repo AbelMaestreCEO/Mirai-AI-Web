@@ -2154,27 +2154,27 @@
     "semantic_hash": ""
   },
   "frontend/src/components/SpecialActivitiesPanel.vue": {
-    "mtime": 1796084967.95055,
-    "seen": 1796085025.2184339,
-    "ast_hash": "068988ab0dccc7dcbe687a95b844c52e",
+    "mtime": 1796603084.3648298,
+    "seen": 1796603211.888124,
+    "ast_hash": "bfaabc379f93cabaa97edacbb4f23bbe",
     "semantic_hash": ""
   },
   "frontend/src/pages/SpecialActivityStudentPage.vue": {
-    "mtime": 1795999789.523947,
-    "seen": 1795999868.5698001,
-    "ast_hash": "f66115f34ef96af6a8aa97637573dbf4",
+    "mtime": 1796603178.7995062,
+    "seen": 1796603211.8954701,
+    "ast_hash": "3083296a81dba473e394a88684919e20",
     "semantic_hash": ""
   },
   "frontend/src/pages/SpecialActivityTeacherPage.vue": {
-    "mtime": 1796006112.5478556,
-    "seen": 1796006152.1390758,
-    "ast_hash": "ab4b13105e3031734a3eef5c95aa9f42",
+    "mtime": 1796603128.1420126,
+    "seen": 1796603211.8954718,
+    "ast_hash": "e985ded91e216f0a96569e8917662173",
     "semantic_hash": ""
   },
   "workers/routes/special-activity.ts": {
-    "mtime": 1796084857.3745048,
-    "seen": 1796085025.2498512,
-    "ast_hash": "4c3fc736541dbf28a5d585760f675674",
+    "mtime": 1796603047.1174493,
+    "seen": 1796603211.9013336,
+    "ast_hash": "276b9d7acc188e1b28e9e293851c8c43",
     "semantic_hash": ""
   },
   "carta-uno/+2 amarillo.jpg": {
