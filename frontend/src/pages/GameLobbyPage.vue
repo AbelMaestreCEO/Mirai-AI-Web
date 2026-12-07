@@ -8,13 +8,12 @@
     <div class="game-hero">
       <h1>
         {{ assignmentId ? `${gameLabel} de la tarea` : `${gameLabel} del aula` }}
-        <span v-if="gameType === 'uno'" class="beta-badge">BETA</span>
       </h1>
       <p v-if="assignmentId">
         Entra a una sala con espacio o crea la tuya. Los puntos de la partida cuentan para la nota de la tarea.
       </p>
       <p v-else-if="gameType === 'uno'">
-        Uno educativo en pruebas: crea una sala y responde preguntas para evitar los +2 y +4.
+        Uno educativo: crea una sala y responde preguntas para evitar los +2 y +4.
       </p>
       <p v-else>Salas por turnos con resultados e historial. Entra con un código o crea una sala para tu sección.</p>
     </div>
@@ -52,13 +51,9 @@
           <span>Juego</span>
           <select v-model="gameType" class="select" @change="onGameTypeChange">
             <option value="ludo">Ludo multijugador</option>
-            <option value="uno">Uno educativo (BETA)</option>
+            <option value="uno">Uno educativo</option>
           </select>
         </label>
-        <p v-if="gameType === 'uno'" class="beta-note">
-          <span class="beta-badge">BETA</span>
-          Estás probando el Uno educativo. Las reglas y la interfaz pueden cambiar.
-        </p>
         <div class="create-grid">
           <label class="field">
             <span>Jugadores</span>
@@ -133,8 +128,8 @@
             <div class="room-main">
               <div class="room-code">
                 {{ room.code }}
-                <span class="chip" :class="{ 'chip-beta': room.game_type === 'uno' }">
-                  {{ room.game_type === 'uno' ? 'Uno BETA' : 'Ludo' }}
+                <span class="chip">
+                  {{ room.game_type === 'uno' ? 'Uno' : 'Ludo' }}
                 </span>
                 <span class="chip">{{ room.status === 'playing' ? 'En partida' : 'Lobby' }}</span>
               </div>
@@ -739,35 +734,6 @@ async function copy(code: string): Promise<void> {
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--glass-bg);
-}
-
-.chip-beta {
-  background: linear-gradient(120deg, #ff9800, #ff5722);
-  color: #fff;
-}
-
-.beta-badge {
-  display: inline-block;
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: linear-gradient(120deg, #ff9800, #ff5722);
-  color: #fff;
-  vertical-align: middle;
-  margin-left: 6px;
-}
-
-.beta-note {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  background: var(--secondary-container);
-  border-radius: 12px;
-  padding: 10px 12px;
 }
 
 .players-line {

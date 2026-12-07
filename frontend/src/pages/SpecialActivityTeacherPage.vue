@@ -61,6 +61,7 @@
                 </div>
                 <div class="sa-progress-meta">
                   <span>Pregunta {{ data.question.index + 1 }} de {{ data.activity.question_count }}</span>
+                  <span v-if="countdownLabel" class="sa-countdown" :class="{ 'is-over': remainingSeconds === 0 }">{{ countdownLabel }}</span>
                   <span>{{ data.answered_count }} / {{ data.teams.length }} respondieron</span>
                 </div>
               </div>
@@ -143,7 +144,21 @@
                     <strong>{{ team.name }}</strong>
                     <span class="sa-team-badge" :class="{ done: team.answered }">{{ team.answered ? 'Respondió' : 'Esperando' }}</span>
                   </div>
-                  <p class="sa-team-members">{{ team.members.map((m) => m.name).join(', ') || 'Sin integrantes' }}</p>
+                  <ul class="sa-member-list">
+                    <li v-for="m in team.members" :key="m.dni || m.name" class="sa-member">
+                      <span class="sa-member-name">{{ m.name }}</span>
+                      <button
+                        v-if="m.dni"
+                        type="button"
+                        class="sa-member-remove"
+                        :disabled="busy || removingDni === m.dni"
+                        title="Quitar de la actividad"
+                        aria-label="Quitar de la actividad"
+                        @click="confirmRemove(m.dni, m.name)"
+                      >×</button>
+                    </li>
+                    <li v-if="!team.members.length" class="sa-team-members">Sin integrantes</li>
+                  </ul>
                 </li>
                 <li v-if="!data.teams.length" class="sa-team-empty">Aún no hay estudiantes conectados.</li>
               </ul>
@@ -179,6 +194,7 @@ interface ActivityInfo {
   points: number;
   is_graded: boolean;
   question_count: number;
+  time_per_question: number;
   status: 'open' | 'running' | 'finished';
   current_index: number;
   revealed: boolean;
@@ -196,12 +212,13 @@ interface TeamInfo {
   id: string;
   name: string;
   answered: boolean;
-  members: { name: string }[];
+  members: { name: string; dni?: string }[];
 }
 
 interface StateResponse {
   activity: ActivityInfo;
   question: QuestionInfo | null;
+  question_deadline: number | null;
   teams: TeamInfo[];
   participants_count: number;
   answered_count: number;
@@ -215,9 +232,12 @@ const data = ref<StateResponse | null>(null);
 const state = ref<'loading' | 'ready' | 'error'>('loading');
 const error = ref('');
 const busy = ref(false);
+const removingDni = ref('');
 const pageEl = ref<HTMLElement | null>(null);
 const isFullscreen = ref(false);
+const nowMs = ref(Date.now());
 let timer: ReturnType<typeof setInterval> | null = null;
+let ticker: ReturnType<typeof setInterval> | null = null;
 
 async function toggleFullscreen() {
   const el = pageEl.value;
@@ -285,6 +305,16 @@ const progressPercent = computed(() => {
   if (!current) return 0;
   return Math.min(100, Math.round(((current.question?.index ?? 0) / Math.max(1, current.activity.question_count)) * 100));
 });
+const remainingSeconds = computed(() => {
+  const deadline = data.value?.question_deadline ?? null;
+  if (!deadline) return null;
+  return Math.max(0, Math.ceil(deadline - nowMs.value / 1000));
+});
+const countdownLabel = computed(() => {
+  const value = remainingSeconds.value;
+  if (value === null) return '';
+  return value === 0 ? '⏱ Tiempo agotado' : `⏱ ${value}s`;
+});
 const isLastQuestion = computed(() => {
   const current = data.value;
   if (!current || !current.question) return false;
@@ -332,6 +362,29 @@ async function confirmFinish() {
   if (confirmed) await act('finish');
 }
 
+async function confirmRemove(dni: string, name: string) {
+  if (busy.value || removingDni.value) return;
+  const confirmed = await dialog.confirm(
+    `¿Quitar a ${name} de la actividad especial? Dejará de participar y no se registrará su respuesta.`,
+    { title: 'Quitar participante', tone: 'danger', confirmText: 'Sí, quitar', cancelText: 'Cancelar' },
+  );
+  if (!confirmed) return;
+  removingDni.value = dni;
+  try {
+    const { ok, status, data: payload } = await api.post<{ error?: string }>(
+      `/api/special-activities/${encodeURIComponent(activityId.value)}/remove-participant`,
+      { user_dni: dni },
+    );
+    if (!ok) {
+      error.value = errorMessage(payload, `Error ${status}`);
+      return;
+    }
+    await load();
+  } finally {
+    removingDni.value = '';
+  }
+}
+
 async function act(action: 'start' | 'reveal' | 'next' | 'finish') {
   if (busy.value) return;
   busy.value = true;
@@ -358,10 +411,14 @@ onMounted(async () => {
   timer = setInterval(() => {
     if (!busy.value) void load();
   }, 2000);
+  ticker = setInterval(() => {
+    nowMs.value = Date.now();
+  }, 1000);
 });
 
 onUnmounted(() => {
   if (timer) clearInterval(timer);
+  if (ticker) clearInterval(ticker);
   document.removeEventListener('fullscreenchange', onFullscreenChange);
   window.removeEventListener('keydown', onKeyDown);
   window.removeEventListener('popstate', exitFullscreenIfNeeded);
@@ -637,6 +694,28 @@ onUnmounted(() => {
 .sa-team-badge { font-size: .7rem; padding: 3px 8px; border-radius: 999px; background: var(--secondary-container); color: var(--text-secondary); }
 .sa-team-badge.done { color: color-mix(in srgb, var(--sa-ok) 70%, var(--text-primary)); font-weight: 700; background: color-mix(in srgb, var(--sa-ok) 14%, var(--glass-bg)); }
 .sa-team-members { margin: 6px 0 0; font-size: .78rem; color: var(--text-secondary); }
+.sa-member-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.sa-member { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .78rem; color: var(--text-secondary); }
+.sa-member-name { min-width: 0; overflow-wrap: anywhere; }
+.sa-member-remove {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--sa-bad) 40%, var(--glass-border));
+  background: transparent;
+  color: var(--sa-bad);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.sa-member-remove:hover:not(:disabled) { background: var(--sa-bad); color: #fff; }
+.sa-member-remove:disabled { opacity: .5; cursor: default; }
+.sa-countdown { font-weight: 800; color: var(--accent-color); }
+.sa-countdown.is-over { color: var(--sa-bad); }
 .sa-team-empty { color: var(--text-secondary); font-size: .85rem; }
 .sa-block-btn { width: 100%; margin-top: 8px; }
 @keyframes sa-fade-in {

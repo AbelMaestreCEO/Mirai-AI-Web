@@ -21,7 +21,9 @@ const DDL = [
     allow_groups INTEGER NOT NULL DEFAULT 0, question_count INTEGER NOT NULL,
     points REAL NOT NULL DEFAULT 0, is_graded INTEGER NOT NULL DEFAULT 1,
     status TEXT NOT NULL DEFAULT 'open', current_index INTEGER NOT NULL DEFAULT 0,
-    revealed INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    revealed INTEGER NOT NULL DEFAULT 0,
+    time_per_question INTEGER NOT NULL DEFAULT 0, question_started_at TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
     started_at TEXT, finished_at TEXT)`,
   `CREATE INDEX IF NOT EXISTS idx_special_activities_section ON special_activities(section_id, status)`,
   `CREATE INDEX IF NOT EXISTS idx_special_activities_assignment ON special_activities(assignment_id, status)`,
@@ -65,6 +67,11 @@ const DDL = [
     PRIMARY KEY (assignment_id, user_dni))`,
 ];
 
+const MIGRATIONS = [
+  `ALTER TABLE special_activities ADD COLUMN time_per_question INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE special_activities ADD COLUMN question_started_at TEXT`,
+];
+
 async function ensureTables(env: Env) {
   if (tablesReady) return;
   for (const sql of DDL) {
@@ -72,6 +79,13 @@ async function ensureTables(env: Env) {
       await env.MIRAI_AI_DB.prepare(sql).run();
     } catch {
       // ya existe
+    }
+  }
+  for (const sql of MIGRATIONS) {
+    try {
+      await env.MIRAI_AI_DB.prepare(sql).run();
+    } catch {
+      // la columna ya existe
     }
   }
   tablesReady = true;
@@ -93,6 +107,8 @@ interface ActivityRow {
   status: string;
   current_index: number;
   revealed: number;
+  time_per_question: number;
+  question_started_at: string | null;
   started_at: string | null;
   finished_at: string | null;
 }
@@ -208,6 +224,7 @@ function publicActivity(activity: ActivityRow) {
     status: activity.status,
     current_index: Number(activity.current_index) || 0,
     revealed: Number(activity.revealed) === 1,
+    time_per_question: Number(activity.time_per_question) || 0,
   };
 }
 
@@ -249,6 +266,7 @@ export async function handleSpecialActivityApi(
         case 'reveal': return revealAnswer(request, env, id, corsHeaders);
         case 'next': return nextQuestion(request, env, id, corsHeaders);
         case 'finish': return finishActivity(request, env, id, corsHeaders);
+        case 'remove-participant': return removeParticipant(request, env, id, corsHeaders);
         default: return methodNotAllowed(corsHeaders);
       }
     }
@@ -299,6 +317,7 @@ async function createActivity(request: Request, env: Env, corsHeaders: Record<st
   const allowGroups = mode === 'group' ? 1 : 0;
   const maxStudents = mode === 'group' ? clampInt(body?.max_students, 0, 80, 0) : 0;
   const questionCount = clampInt(body?.question_count, 1, 15, 10);
+  const timePerQuestion = clampInt(body?.time_per_question, 0, 600, 30);
   const assignmentMax = Math.max(1, Number(assignment.max_score) || 100);
   const points = Math.max(0, Math.min(assignmentMax, Number(body?.points ?? assignmentMax) || 0));
   const isGraded = body?.is_graded === false ? 0 : 1;
@@ -318,12 +337,12 @@ async function createActivity(request: Request, env: Env, corsHeaders: Record<st
   await env.MIRAI_AI_DB.prepare(
     `INSERT INTO special_activities
        (id, section_id, course_id, assignment_id, professor_dni, title, mode,
-        max_students, allow_groups, question_count, points, is_graded, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open')`,
+        max_students, allow_groups, question_count, points, is_graded, status, time_per_question)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)`,
   ).bind(
     id, sectionId, String(section.course_id ?? assignment.course_id ?? ''),
     assignmentId, dni.toUpperCase(), title, mode, maxStudents, allowGroups,
-    generated.length, points, isGraded,
+    generated.length, points, isGraded, timePerQuestion,
   ).run();
 
   for (let i = 0; i < generated.length; i++) {
@@ -451,9 +470,13 @@ async function getActivityState(request: Request, env: Env, id: string, corsHead
   const myTeam = me?.team_id ? teams.find((t) => t.id === me.team_id) ?? null : null;
   const answeredTeams = teams.filter((t) => answers.has(t.id)).length;
   const allAnswered = teams.length > 0 && answeredTeams === teams.length;
+  const limit = Number(activity.time_per_question) || 0;
+  const startedAt = Number(activity.question_started_at) || 0;
+  const questionDeadline = limit > 0 && startedAt > 0 ? startedAt + limit : null;
 
   return jsonResponse({
     activity: publicActivity(activity),
+    question_deadline: questionDeadline,
     question,
     teams: teams.map((t) => ({
       id: t.id,
@@ -610,6 +633,15 @@ async function submitAnswer(request: Request, env: Env, id: string, corsHeaders:
   if (!activity) return jsonResponse({ error: 'Actividad no encontrada' }, 404, corsHeaders);
   if (activity.status !== 'running') return jsonResponse({ error: 'La actividad no estÃ¡ en curso' }, 409, corsHeaders);
 
+  const limit = Number(activity.time_per_question) || 0;
+  const startedAt = Number(activity.question_started_at) || 0;
+  if (limit > 0 && startedAt > 0) {
+    const elapsed = Math.floor(Date.now() / 1000) - startedAt;
+    if (elapsed > limit) {
+      return jsonResponse({ error: 'Se acabÃ³ el tiempo para responder esta pregunta' }, 409, corsHeaders);
+    }
+  }
+
   const upper = dni.toUpperCase();
   const participant = await env.MIRAI_AI_DB.prepare(
     'SELECT team_id, is_leader FROM special_activity_participants WHERE activity_id = ? AND user_dni = ?',
@@ -669,6 +701,7 @@ async function startActivity(request: Request, env: Env, id: string, corsHeaders
   await env.MIRAI_AI_DB.prepare(
     `UPDATE special_activities
         SET status = 'running', current_index = 0, revealed = 0,
+            question_started_at = strftime('%s','now'),
             started_at = COALESCE(started_at, datetime('now'))
       WHERE id = ?`,
   ).bind(id).run();
@@ -701,7 +734,7 @@ async function nextQuestion(request: Request, env: Env, id: string, corsHeaders:
   }
 
   await env.MIRAI_AI_DB.prepare(
-    'UPDATE special_activities SET current_index = ?, revealed = 0 WHERE id = ?',
+    "UPDATE special_activities SET current_index = ?, revealed = 0, question_started_at = strftime('%s','now') WHERE id = ?",
   ).bind(nextIndex, id).run();
   return jsonResponse({ ok: true, current_index: nextIndex }, 200, corsHeaders);
 }
@@ -721,6 +754,59 @@ async function finishActivity(request: Request, env: Env, id: string, corsHeader
       console.warn('Actividad especial: no se pudieron aplicar las notas â€”', error?.message ?? error);
     });
   }
+  return jsonResponse({ ok: true }, 200, corsHeaders);
+}
+
+async function removeParticipant(request: Request, env: Env, id: string, corsHeaders: Record<string, string>): Promise<Response> {
+  const result = await requireManager(request, env, id, corsHeaders);
+  if ('error' in result) return result.error;
+
+  const body = await readJson(request);
+  const userDni = String(body?.user_dni ?? '').toUpperCase().trim();
+  if (!userDni) return jsonResponse({ error: 'user_dni requerido' }, 400, corsHeaders);
+
+  const participant = await env.MIRAI_AI_DB.prepare(
+    'SELECT team_id FROM special_activity_participants WHERE activity_id = ? AND UPPER(user_dni) = ?',
+  ).bind(id, userDni).first<any>();
+  if (!participant) return jsonResponse({ error: 'Participante no encontrado' }, 404, corsHeaders);
+  const teamId = participant.team_id ? String(participant.team_id) : null;
+
+  await env.MIRAI_AI_DB.prepare(
+    'DELETE FROM special_activity_participants WHERE activity_id = ? AND UPPER(user_dni) = ?',
+  ).bind(id, userDni).run();
+
+  if (teamId) {
+    const remaining = await env.MIRAI_AI_DB.prepare(
+      'SELECT COUNT(*) AS n FROM special_activity_participants WHERE activity_id = ? AND team_id = ?',
+    ).bind(id, teamId).first<any>();
+
+    if (Number(remaining?.n ?? 0) === 0) {
+      await env.MIRAI_AI_DB.prepare(
+        'DELETE FROM special_activity_answers WHERE activity_id = ? AND team_id = ?',
+      ).bind(id, teamId).run();
+      await env.MIRAI_AI_DB.prepare(
+        'DELETE FROM special_activity_teams WHERE id = ? AND activity_id = ?',
+      ).bind(teamId, id).run();
+    } else {
+      const stillLeader = await env.MIRAI_AI_DB.prepare(
+        'SELECT 1 AS ok FROM special_activity_participants WHERE activity_id = ? AND team_id = ? AND is_leader = 1',
+      ).bind(id, teamId).first<any>();
+      if (!stillLeader) {
+        const next = await env.MIRAI_AI_DB.prepare(
+          'SELECT user_dni FROM special_activity_participants WHERE activity_id = ? AND team_id = ? ORDER BY joined_at LIMIT 1',
+        ).bind(id, teamId).first<any>();
+        if (next?.user_dni) {
+          await env.MIRAI_AI_DB.prepare(
+            'UPDATE special_activity_participants SET is_leader = 1 WHERE activity_id = ? AND user_dni = ?',
+          ).bind(id, String(next.user_dni)).run();
+          await env.MIRAI_AI_DB.prepare(
+            'UPDATE special_activity_teams SET leader_dni = ? WHERE id = ?',
+          ).bind(String(next.user_dni), teamId).run();
+        }
+      }
+    }
+  }
+
   return jsonResponse({ ok: true }, 200, corsHeaders);
 }
 

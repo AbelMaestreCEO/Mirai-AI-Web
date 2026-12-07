@@ -1,17 +1,17 @@
-# Graph Report - Mirai-AI-Web  (2026-12-01)
+# Graph Report - Mirai-AI-Web  (2026-12-06)
 
 ## Corpus Check
-- 195 files · ~692,387 words
+- 195 files · ~693,335 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 38 file(s) not represented in the graph (top: .css 14, .xml 7, (none) 3)
 
 ## Summary
-- 5313 nodes · 8918 edges · 322 communities (143 shown, 179 thin omitted)
+- 5326 nodes · 8937 edges · 321 communities (140 shown, 181 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 182 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3312fac4`
+- Built from commit: `52dbb4b1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -45,14 +45,14 @@
 - placePending
 - mirror.ts
 - ChatMessageItem.vue
-- worker.ts
+- seo-data.ts
 - activities.ts
-- apiFetch
+- FormatPage.vue
 - PanelPage.vue
 - LoginPage.vue
 - ActivityPage.vue
 - Android App Icons
-- video.ts
+- UnoRoom
 - AttendancePage.vue
 - send
 - RegistrationPage.vue
@@ -66,7 +66,7 @@
 - Console
 - TransformStream
 - URL
-- UnoRoom
+- uno-engine.ts
 - error
 - ArtifactsRepo
 - loadOrCreateConversation
@@ -86,13 +86,13 @@
 - SubtleCrypto
 - ExtendableEvent
 - settings.ts
-- vue
+- MenuToggle.vue
 - manifest.json
 - Blob
 - Body
 - BrowserRun
 - FormData
-- logToday
+- apiFetch
 - compilerOptions
 - DurableObjectState
 - URLPattern
@@ -102,8 +102,8 @@
 - EventTarget
 - ServiceWorkerGlobalScope
 - store
-- vue-router
-- goToPage
+- VerifyPage.vue
+- chooseMethod
 - Module Icon Assets
 - EventSource
 - Flagship
@@ -122,22 +122,22 @@
 - ReadableStream
 - Socket
 - WorkflowInstance
-- GameRoom.ts
+- .advanceAfterCard
 - loadSections
-- api.ts
-- 3. Reglas del juego
+- vue
+- Uno-like educativo — especificación y plan de implementación
 - AbortSignal
 - Ai
-- WritableStreamDefaultWriter
+- AiSearchInstance
 - DurableObjectNamespace
 - R2Bucket
 - Span
 - SqlStorageCursor
 - Vectorize
-- routes/reports.ts
+- http.ts
 - switchTab
 - errorMessage
-- cdn.ts
+- game-questions.ts
 - Build Script (Node)
 - highlight.ts
 - AiSearchNamespace
@@ -147,7 +147,7 @@
 - 11. Plan de implementación por fases
 - Misc
 - Misc
-- format.ts
+- worker.ts
 - AiSearchItem
 - AiSearchItems
 - Artifacts
@@ -192,7 +192,7 @@
 - AbortController
 - AiSearchJob
 - AiSearchJobs
-- loadClasses
+- .finishGame
 - cache
 - Crypto
 - D1DatabaseSession
@@ -206,7 +206,7 @@
 - MediaTransformationResult
 - Module
 - Performance
-- showStatus
+- WritableStreamDefaultWriter
 - R2MultipartUpload
 - StreamBinding
 - StreamScopedDownloads
@@ -307,38 +307,37 @@
 - put
 - Análisis del tablero Ludo (`ludo 2.jpg`)
 - cellCenterStyle
-- Uno-like educativo — especificación y plan de implementación
-- .fetch
+- submitForm
+- .ready
 - special-activity.ts
 - AutoRAG
 - teams.ts
 - load
 - submitActivity
-- downloadBatch
+- selectFile
 - Queue
 - google-maps.ts
 - sendChat
 - goToQuestion
 - currentBugLines
 - recipeById
-- Juego de cartas multijugador por equipos (análisis de viabilidad)
-- .handleAction
+- .takeQuestion
+- .snapshotFor
 - fileExtension
 - 2. Enfoque dinámico / personalización
 - diet-recipes.ts
 - exportPdf
-- 1. Enfoque educativo
+- loadFromStudents
 - SpecialActivityTeacherPage.vue
 - SpecialActivitiesPanel.vue
-- 3. Arquitectura propuesta
 - optionLetter
 - ClaimResponse
 
 ## God Nodes (most connected - your core abstractions)
-1. `jsonResponse()` - 213 edges
+1. `jsonResponse()` - 214 edges
 2. `requireAuth()` - 156 edges
 3. `handleApiRequest()` - 135 edges
-4. `errorMessage()` - 79 edges
+4. `errorMessage()` - 80 edges
 5. `handleClassroomApi()` - 65 edges
 6. `vue` - 54 edges
 7. `UnoRoom` - 53 edges
@@ -347,16 +346,16 @@
 10. `callAI()` - 34 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `3.1 Piezas` --references--> `GameRoom`  [INFERRED]
-  multijugador.md → workers/durable/GameRoom.ts
-- `3.2 Flujo` --references--> `GameRoom`  [INFERRED]
-  multijugador.md → workers/durable/GameRoom.ts
 - `2. Situación actual de la infraestructura` --references--> `requireAuth()`  [INFERRED]
   multijugador.md → workers/lib/auth.ts
 - `4. Notas de riesgo` --references--> `requireProfessorAuth()`  [INFERRED]
   falta-pedagogia.md → workers/routes/classroom.ts
+- `7.2 Página de partida` --references--> `GameSocket`  [INFERRED]
+  uno-like.md → frontend/src/lib/game.ts
 - `6. Modelo de datos (D1)` --references--> `TaskMethod`  [INFERRED]
   uno-like.md → frontend/src/pages/ClassroomDetailsPage.vue
+- `3.1 Piezas` --references--> `GameRoom`  [INFERRED]
+  multijugador.md → workers/durable/GameRoom.ts
 
 ## Import Cycles
 - None detected.
@@ -368,7 +367,7 @@
 - **PWA / TWA App Icon Set (any, maskable, monochrome purposes)** — public_icons_icon_192, public_icons_icon_512, public_icons_maskable_192, public_icons_maskable_512, public_icons_monochrome_512 [INFERRED 0.95]
 - **UI Module Navigation Icon Set (Fluent-style colored icons for app modules)** — public_icons_ui_apa_96, public_icons_ui_attendance_96, public_icons_ui_chat_96, public_icons_ui_classroom_96, public_icons_ui_courses_96, public_icons_ui_diet_96, public_icons_ui_docs_96, public_icons_ui_format_96, public_icons_ui_generation_96, public_icons_ui_home_96, public_icons_ui_inventory_96, public_icons_ui_investigation_96, public_icons_ui_location_96, public_icons_ui_panel_96, public_icons_ui_photos_96, public_icons_ui_plans_96, public_icons_ui_projects_96, public_icons_ui_reports_96, public_icons_ui_sales_96, public_icons_ui_tasks_96 [INFERRED 0.95]
 
-## Communities (322 total, 179 thin omitted)
+## Communities (321 total, 181 thin omitted)
 
 ### Community 0 - "Cloudflare Workers API & Types"
 Cohesion: 0.00
@@ -376,7 +375,7 @@ Nodes (931): RFC-2253, RFC-3339, RFC-5246, RFC-9440, AgentMemoryGetSummaryOption
 
 ### Community 1 - "jsonResponse"
 Cohesion: 0.08
-Nodes (88): getTokenFromRequest(), isAdminUser(), normalizeCedula(), requireAdminAuth(), requireAuth(), jsonResponse(), safeJsonParse(), extractPngFromIco() (+80 more)
+Nodes (97): getTokenFromRequest(), isAdminUser(), normalizeCedula(), requireAdminAuth(), requireAuth(), jsonResponse(), safeJsonParse(), extractPngFromIco() (+89 more)
 
 ### Community 2 - "Image Generation Page"
 Cohesion: 0.03
@@ -388,11 +387,11 @@ Nodes (54): activePriority, activeProject, activeView, aiBusy, aiInput, aiInputE
 
 ### Community 4 - "ChatPage.vue"
 Cohesion: 0.04
-Nodes (53): AudioMode, prepareImage(), Attachment, attachments, AUDIO_MODE_UI, audioChunks, audioMode, avatar (+45 more)
+Nodes (56): AudioMode, prepareImage(), Attachment, attachments, AUDIO_MODE_UI, audioChunks, audioMode, avatar (+48 more)
 
 ### Community 5 - "MirrorPage.vue"
 Cohesion: 0.06
-Nodes (32): Batch, batches, batchesDone, downloadAllLabel, downloadingAll, downloadShown, dragover, expiresSoon (+24 more)
+Nodes (51): addFiles(), addToUploadLog(), Batch, batches, batchesDone, downloadAllBatches(), downloadAllLabel, downloadBatch() (+43 more)
 
 ### Community 6 - "Sales Page"
 Cohesion: 0.06
@@ -403,8 +402,8 @@ Cohesion: 0.05
 Nodes (47): buildApaDocx(), dataUriBytes(), DocCell, DocContent, DocImage, DocParagraph, DocxCtor, DocxLib (+39 more)
 
 ### Community 8 - "CoursesPage.vue"
-Cohesion: 0.06
-Nodes (48): capitalizeFirst(), Category, CATEGORY_DESCRIPTIONS, Course, CourseDetails, getList(), Lesson, loadCategories() (+40 more)
+Cohesion: 0.05
+Nodes (56): capitalizeFirst(), Category, CATEGORY_DESCRIPTIONS, Course, CourseDetails, getList(), Lesson, loadCategories() (+48 more)
 
 ### Community 9 - "DietPage.vue"
 Cohesion: 0.04
@@ -432,11 +431,11 @@ Nodes (43): appendMessage(), applyTitle(), CATEGORY_ICONS, chats, CodeChat, Code
 
 ### Community 15 - "AttendanceAdminPage.vue"
 Cohesion: 0.06
-Nodes (36): AttClass, AttRecord, classes, classesState, classModal, ClassStatsData, ClassStudent, drawQr() (+28 more)
+Nodes (48): addSection(), addStudent(), AttClass, AttRecord, classes, classesState, classModal, ClassStatsData (+40 more)
 
 ### Community 16 - "InventoryPage.vue"
 Cohesion: 0.05
-Nodes (47): category, CATEGORY_COLORS, CATEGORY_FILTERS, CATEGORY_ICONS, closeModals(), deleteProduct(), described, detail (+39 more)
+Nodes (34): category, CATEGORY_COLORS, CATEGORY_FILTERS, CATEGORY_ICONS, described, detail, dragOver, editingId (+26 more)
 
 ### Community 17 - "InvestigationPage.vue"
 Cohesion: 0.06
@@ -486,21 +485,21 @@ Nodes (25): buildCentralHeader(), buildDataDescriptor(), buildEndOfCentralDirect
 Cohesion: 0.08
 Nodes (23): audioCurrent, audioEl, audioTotal, avatarFailed, copyState, emit, formatTime(), html (+15 more)
 
-### Community 29 - "worker.ts"
-Cohesion: 0.13
-Nodes (28): applySeo(), buildStructuredData(), getSeo(), MODULE_BY_PATH, normalizeSeoPath(), ROBOTS_INDEX, ROBOTS_NOINDEX_FOLLOW, ROBOTS_NOINDEX_NOFOLLOW (+20 more)
+### Community 29 - "seo-data.ts"
+Cohesion: 0.16
+Nodes (21): applySeo(), buildStructuredData(), getSeo(), MODULE_BY_PATH, normalizeSeoPath(), ROBOTS_INDEX, ROBOTS_NOINDEX_FOLLOW, ROBOTS_NOINDEX_NOFOLLOW (+13 more)
 
 ### Community 30 - "activities.ts"
-Cohesion: 0.10
-Nodes (51): callAI(), ACTIVITY_DDL, ACTIVITY_TYPES, ActivityType, buildContext(), detectLanguage(), DIFFICULTY_GUIDE, edgeKey() (+43 more)
+Cohesion: 0.07
+Nodes (67): ACTIVITY_DDL, ACTIVITY_TYPES, ActivityType, buildContext(), detectLanguage(), DIFFICULTY_GUIDE, edgeKey(), ensureActivityTables() (+59 more)
 
-### Community 31 - "apiFetch"
-Cohesion: 0.08
-Nodes (29): apiFetch(), request(), loadState(), addFiles(), addRule(), bold, dragOver, fileInput (+21 more)
+### Community 31 - "FormatPage.vue"
+Cohesion: 0.09
+Nodes (25): addFiles(), addRule(), bold, dragOver, fileInput, files, FormatRule, italic (+17 more)
 
 ### Community 32 - "PanelPage.vue"
 Cohesion: 0.06
-Nodes (34): access, AdminUser, brokenAvatars, countLabel, edits, Field, filtered, fullName() (+26 more)
+Nodes (31): access, AdminUser, brokenAvatars, countLabel, edits, Field, filtered, fullName() (+23 more)
 
 ### Community 33 - "LoginPage.vue"
 Cohesion: 0.10
@@ -514,9 +513,9 @@ Nodes (57): ActivityType, allBugAnswered, allPredictAnswered, assignmentId, boar
 Cohesion: 0.08
 Nodes (26): Mirai AI Android App Icon Set, Notification Icon (hdpi), Splash Screen (hdpi), Notification Icon (mdpi), Splash Screen (mdpi), Notification Icon (xhdpi), Splash Screen (xhdpi), Notification Icon (xxhdpi) (+18 more)
 
-### Community 36 - "video.ts"
-Cohesion: 0.08
-Nodes (60): createPrunaPrediction(), extractPrunaOutputUrl(), fetchPrunaOutputBuffer(), getPrunaPrediction(), PRUNA_TERMINAL_FAIL, PRUNA_TERMINAL_OK, PrunaInput, PrunaPrediction (+52 more)
+### Community 36 - "UnoRoom"
+Cohesion: 0.24
+Nodes (4): jsonMsg(), safeDecode(), UnoRoom, UnoState
 
 ### Community 37 - "AttendancePage.vue"
 Cohesion: 0.10
@@ -524,7 +523,7 @@ Nodes (23): AttRecord, canvasEl, classes, clearFilters(), exportExcel(), exportP
 
 ### Community 38 - "send"
 Cohesion: 0.12
-Nodes (27): nowTime(), saveToLocalHistory(), autoResize(), commentImage(), countSentMessage(), cycleAudioMode(), editMessage(), focusInput() (+19 more)
+Nodes (28): nowTime(), saveToLocalHistory(), autoResize(), commentImage(), countSentMessage(), createNewConversation(), cycleAudioMode(), deleteConversation() (+20 more)
 
 ### Community 39 - "RegistrationPage.vue"
 Cohesion: 0.10
@@ -551,16 +550,20 @@ Cohesion: 0.03
 Nodes (55): activeQuestion, answerBusy, answerLeft, attempt, brokenAvatars, canDraw, CARD_ASSETS, CARD_IMAGE_COLORS (+47 more)
 
 ### Community 45 - "chat-files.ts"
-Cohesion: 0.16
-Nodes (16): extractText(), FILE_ACCEPT, fileIcon(), IMAGE_FORMATS, JsZipCtor, JsZipInstance, lib(), Mammoth (+8 more)
+Cohesion: 0.08
+Nodes (26): JSQR_SRC, loadGlobal(), loading, loadScript(), MAMMOTH_SRC, QRCODE_SRC, SheetJs, SheetJsSheet (+18 more)
+
+### Community 46 - "GameRoom"
+Cohesion: 0.07
+Nodes (38): 1. Veredicto, 2. Lo que ya se puede reutilizar, 3. Lo que hay que construir (y no se reutiliza), 4. Esfuerzo estimado (1 dev), 5. Riesgos reales, 6. Decisiones necesarias antes de implementar, Juego de cartas multijugador por equipos (análisis de viabilidad), 3.1 Piezas (+30 more)
 
 ### Community 48 - "TransformStream"
 Cohesion: 0.10
 Nodes (7): CompressionStream, DecompressionStream, FixedLengthStream, IdentityTransformStream, TextDecoderStream, TextEncoderStream, TransformStream
 
-### Community 50 - "UnoRoom"
-Cohesion: 0.08
-Nodes (45): jsonMsg(), publicState(), QuestionPayload, randomInt(), safeDecode(), UnoRoom, WsAttachment, activePlayers() (+37 more)
+### Community 50 - "uno-engine.ts"
+Cohesion: 0.10
+Nodes (32): QuestionPayload, WsAttachment, activePlayers(), advanceTurn(), ANSWER_FEEDBACK_SECONDS, ANSWER_SECONDS, createDeck(), DEFAULT_CONFIG (+24 more)
 
 ### Community 51 - "error"
 Cohesion: 0.29
@@ -571,8 +574,8 @@ Cohesion: 0.11
 Nodes (5): ArtifactsRepo, Disposable, HyperdriveDynamic, StubBase, WorkflowInstanceSubscription
 
 ### Community 53 - "loadOrCreateConversation"
-Cohesion: 0.25
-Nodes (15): closeMenu(), clearMessages(), createNewConversation(), deleteConversation(), educationConversation(), init(), loadConversations(), loadHistory() (+7 more)
+Cohesion: 0.38
+Nodes (10): clearMessages(), educationConversation(), init(), loadHistory(), loadOrCreateConversation(), queryParam(), setConversation(), startLearningSession() (+2 more)
 
 ### Community 54 - "ApiUsageAdminPage.vue"
 Cohesion: 0.12
@@ -587,8 +590,8 @@ Cohesion: 0.33
 Nodes (7): cerrarInstalacion(), EventoInstalacion, instalarAplicacion(), ofrecerInstalar, prepararInstalacionLinux(), puedeInstalar, quitarParametroInstalar()
 
 ### Community 57 - "routes/chat.ts"
-Cohesion: 0.05
-Nodes (76): AIDeltaHandler, AIDeltaKind, AIResultMeta, buildAnswerRetryMessages(), callAIEnsuringAnswer(), CallAIOptions, AI_MODEL_NORMAL, AI_MODEL_PRO (+68 more)
+Cohesion: 0.04
+Nodes (112): AIDeltaHandler, AIDeltaKind, AIResultMeta, buildAnswerRetryMessages(), callAI(), callAIEnsuringAnswer(), CallAIOptions, AI_MODEL_NORMAL (+104 more)
 
 ### Community 59 - "markdown.ts"
 Cohesion: 0.27
@@ -599,8 +602,8 @@ Cohesion: 0.03
 Nodes (62): activeQuestion, answering, answerLeft, attempt, BASE_PATIO, BoardCell, BoardEffect, boardEffects (+54 more)
 
 ### Community 63 - "routes.ts"
-Cohesion: 0.25
-Nodes (3): RouteMeta, vue-router, routes
+Cohesion: 0.10
+Nodes (12): confirmEl, inputEl, inputValue, DEFAULTS, dialog, DialogKind, DialogOptions, dialogState (+4 more)
 
 ### Community 64 - "Requisitos para juegos multijugador en tiempo real (Ludo y derivados)"
 Cohesion: 0.20
@@ -614,9 +617,9 @@ Nodes (6): EmailEvent, ExtendableEvent, FetchEvent, QueueEvent, ScheduledEvent, 
 Cohesion: 0.15
 Nodes (18): ACCENT_COLORS, AppearanceSettings, applyAppearance(), currentTheme, readSettings(), resolveTheme(), SETTINGS_KEY, storageGet() (+10 more)
 
-### Community 70 - "vue"
-Cohesion: 0.09
-Nodes (22): confirmEl, inputEl, inputValue, logout(), onNavigate(), route, visibleNavItems, year (+14 more)
+### Community 70 - "MenuToggle.vue"
+Cohesion: 0.10
+Nodes (22): emit, href, onClick(), props, router, logout(), onNavigate(), route (+14 more)
 
 ### Community 71 - "manifest.json"
 Cohesion: 0.15
@@ -626,17 +629,17 @@ Nodes (12): background_color, description, display, icons, id, lang, name, orien
 Cohesion: 0.15
 Nodes (3): Body, Request, Response
 
-### Community 76 - "logToday"
-Cohesion: 0.25
-Nodes (8): addRecipeToPlan(), clearLog(), clearPlan(), del(), loadHistory(), logToday(), showToast(), todayLabel()
+### Community 76 - "apiFetch"
+Cohesion: 0.20
+Nodes (12): apiFetch(), request(), addRecipeToPlan(), clearLog(), clearPlan(), del(), loadHistory(), loadState() (+4 more)
 
 ### Community 77 - "compilerOptions"
 Cohesion: 0.17
 Nodes (11): compilerOptions, isolatedModules, lib, module, moduleResolution, noEmit, skipLibCheck, strict (+3 more)
 
 ### Community 81 - "GameLobbyPage.vue"
-Cohesion: 0.06
-Nodes (35): currentUser, ensureSession(), fetchSession(), SessionState, SessionUser, actionError, busyCode, cancelRoom() (+27 more)
+Cohesion: 0.07
+Nodes (30): actionError, busyCode, cancelRoom(), canCreate, createdCode, createRoom(), creating, error (+22 more)
 
 ### Community 82 - "StreamError"
 Cohesion: 0.18
@@ -650,13 +653,13 @@ Nodes (3): EventTarget, WebSocket, WorkerGlobalScope
 Cohesion: 0.29
 Nodes (10): deleteAvatar(), loadProfile(), onAvatarFile(), resetSettings(), resizeToBlob(), saveModel(), saveProfile(), setAvatarUrl() (+2 more)
 
-### Community 86 - "vue-router"
-Cohesion: 0.12
-Nodes (20): emit, href, onClick(), props, router, fullNavigate(), pageHref(), route (+12 more)
+### Community 86 - "VerifyPage.vue"
+Cohesion: 0.21
+Nodes (11): fullNavigate(), busy, code, later(), Message, messageKey, onResend(), onVerify() (+3 more)
 
-### Community 88 - "goToPage"
-Cohesion: 0.14
-Nodes (18): goToPage(), backToTask(), activitySubmission, chooseMethod(), isActivityMethod(), openActivity(), openLudo(), openUno() (+10 more)
+### Community 88 - "chooseMethod"
+Cohesion: 0.24
+Nodes (10): activitySubmission, chooseMethod(), isActivityMethod(), openActivity(), openLudo(), openUno(), resetQuizState(), startQuiz() (+2 more)
 
 ### Community 89 - "Module Icon Assets"
 Cohesion: 0.20
@@ -683,36 +686,32 @@ Cohesion: 0.18
 Nodes (27): CEDULA_RE, clearSessionCookie(), clientIp(), generateSalt(), hashPassword(), isValidEmail(), makeSessionCookie(), rateLimit() (+19 more)
 
 ### Community 99 - "Pedagogía del Ludo y las actividades"
-Cohesion: 0.20
-Nodes (8): 0. Regla de oro, 3. Jerarquía recomendada, 4. Reglas de UX para el audio, 5. Cómo decidir una funcionalidad nueva, P0 — Sin esto no hay producto educativo, P1 — Personalización con efecto en el aprendizaje, P2 — Cosmético (opcional, por defecto apagado), Pedagogía del Ludo y las actividades
+Cohesion: 0.15
+Nodes (12): 0. Regla de oro, 1. Enfoque educativo, 3. Jerarquía recomendada, 5. Cómo decidir una funcionalidad nueva, A favor, Crítica: el ciclo educativo está incompleto, P0 — Sin esto no hay producto educativo, P1 — Personalización con efecto en el aprendizaje (+4 more)
 
 ### Community 100 - "ByteLengthQueuingStrategy"
 Cohesion: 0.22
 Nodes (3): ByteLengthQueuingStrategy, CountQueuingStrategy, QueuingStrategy
 
-### Community 107 - "GameRoom.ts"
-Cohesion: 0.10
-Nodes (22): 3. Lo que hay que construir (y no se reutiliza), 1. Resumen ejecutivo, applyMove(), Color, COLORS, Difficulty, GameState, isFinished() (+14 more)
+### Community 106 - "WorkflowInstance"
+Cohesion: 0.18
+Nodes (3): 7. Modelo de datos propuesto (D1), 4. Reglas de UX para el audio, WorkflowInstance
 
 ### Community 108 - "loadSections"
 Cohesion: 0.27
 Nodes (11): addStudentToSection(), confirmBatchImport(), createSection(), deleteSection(), ensureSectionLink(), loadSections(), loadSectionStudents(), refreshCourseSections() (+3 more)
 
-### Community 109 - "api.ts"
+### Community 109 - "vue"
 Cohesion: 0.07
-Nodes (26): api, ApiErrorBody, ApiResult, LoginNeedsVerification, LoginResponse, LoginSuccess, code, error (+18 more)
+Nodes (32): api, ApiErrorBody, ApiResult, LoginNeedsVerification, LoginResponse, LoginSuccess, currentUser, ensureSession() (+24 more)
 
-### Community 110 - "3. Reglas del juego"
-Cohesion: 0.10
-Nodes (20): 3.10 Modo equipos (opcional, fase posterior), 3.1 Baraja, 3.2 Preparación, 3.3 Turno, 3.4 Coincidencia (qué carta es legal), 3.5 Cartas especiales, 3.6 Eventos de pregunta (núcleo pedagógico), 3.7 Temporizador (+12 more)
-
-### Community 113 - "WritableStreamDefaultWriter"
+### Community 110 - "Uno-like educativo — especificación y plan de implementación"
 Cohesion: 0.09
-Nodes (8): roll(), 8.1 REST (lobby y resultados), 8.2 WebSocket, 8. Contratos de API, 4. Máquina de estados, 5.6 Contrato WebSocket, AiSearchInstance, WritableStreamDefaultWriter
+Nodes (22): 10. Pruebas, 11. Decisiones abiertas (con valor por defecto ya elegido), 13. Relación con los documentos existentes, 2. Decisiones fijadas (interpretación de los requisitos), 3.10 Modo equipos (opcional, fase posterior), 3.1 Baraja, 3.2 Preparación, 3.3 Turno (+14 more)
 
-### Community 119 - "routes/reports.ts"
-Cohesion: 0.22
-Nodes (21): newId(), safeJson(), strLen(), getManageableReport(), getOwnedReport(), handleMyReports(), handleMySubmission(), handleReportCreate() (+13 more)
+### Community 119 - "http.ts"
+Cohesion: 0.23
+Nodes (20): newId(), safeJson(), strLen(), getManageableReport(), getOwnedReport(), handleMySubmission(), handleReportCreate(), handleReportDelete() (+12 more)
 
 ### Community 120 - "switchTab"
 Cohesion: 0.33
@@ -720,11 +719,11 @@ Nodes (7): createTask(), loadConceptReport(), loadSubmissions(), newTask(), rese
 
 ### Community 121 - "errorMessage"
 Cohesion: 0.13
-Nodes (23): errorMessage(), confirmResetTask(), countStudents(), createCourse(), createEvaluationPlan(), deletePlan(), deleteTask(), loadCourses() (+15 more)
+Nodes (24): closeActivity(), errorMessage(), confirmResetTask(), countStudents(), createCourse(), createEvaluationPlan(), deletePlan(), deleteTask() (+16 more)
 
-### Community 122 - "cdn.ts"
-Cohesion: 0.12
-Nodes (10): JSQR_SRC, loadGlobal(), loading, loadScript(), MAMMOTH_SRC, QRCODE_SRC, SheetJs, SheetJsSheet (+2 more)
+### Community 122 - "game-questions.ts"
+Cohesion: 0.22
+Nodes (15): 5.5 Banco de preguntas con dificultad media, BankQuestion, countQuestions(), Difficulty, ensureQuestionBank(), existingStems(), extractJsonArray(), generateBatch() (+7 more)
 
 ### Community 124 - "highlight.ts"
 Cohesion: 0.22
@@ -746,9 +745,9 @@ Nodes (6): Corporate Icon (four colored shapes: star circle, triangle, square, d
 Cohesion: 0.33
 Nodes (6): Attendance Icon (person with check) 48px, Attendance Icon (person with check) 96px, Classroom Icon (teacher at board) 48px, Classroom Icon (teacher at board) 96px, Courses Icon (books) 48px, Courses Icon (books) 96px
 
-### Community 132 - "format.ts"
-Cohesion: 0.44
-Nodes (7): isValidDocx(), createZipArchive(), generateZipName(), formatPrefix(), handleFormatDownload(), handleFormatProcess(), handleFormatUpload()
+### Community 132 - "worker.ts"
+Cohesion: 0.21
+Nodes (14): isValidDocx(), renderRobotsTxt(), createZipArchive(), generateZipName(), cleanupExpiredFormatFiles(), formatPrefix(), handleFormatDownload(), handleFormatProcess() (+6 more)
 
 ### Community 143 - "Reto con tests"
 Cohesion: 0.20
@@ -780,15 +779,11 @@ Nodes (4): APA Icon (document - citation/format docs) 48px, APA Icon (document -
 
 ### Community 174 - "plans.ts"
 Cohesion: 0.27
-Nodes (10): canUseProModel(), ensureTokensTable(), getDailyUsage(), getUserPlanLimits(), handleGetTokens(), handleGetTokensMonthly(), PLAN_LIMITS, planAllowsPro() (+2 more)
+Nodes (11): canUseProModel(), ensurePlanColumn(), ensureTokensTable(), getDailyUsage(), getUserPlan(), getUserPlanLimits(), handleGetTokens(), PLAN_LIMITS (+3 more)
 
-### Community 178 - "loadClasses"
-Cohesion: 0.23
-Nodes (12): addSection(), addStudent(), deleteClass(), loadClasses(), loadClassStudents(), loadSections(), openClassesTab(), openClassStudents() (+4 more)
-
-### Community 192 - "showStatus"
-Cohesion: 0.22
-Nodes (11): addFiles(), addToUploadLog(), fmtSize(), kindOf(), onDrop(), onInput(), onOffline(), onOnline() (+3 more)
+### Community 178 - ".finishGame"
+Cohesion: 0.19
+Nodes (11): 3.8 Fin de ronda y de partida, 5.1 Lo que se reutiliza tal cual, 5.3 Nuevo Durable Object `UnoRoom`, 5.4 Modelo de estado del DO, 5.7 Seguridad y anti-trampas, 5.8 Alarmas y reconexión, 5.9 Persistencia de resultados, 5. Backend (+3 more)
 
 ### Community 198 - "Mirai-AI-Web Project Context"
 Cohesion: 0.67
@@ -811,8 +806,8 @@ Cohesion: 0.67
 Nodes (3): clearAvatar(), deleteAvatarCharacter(), loadCharacters()
 
 ### Community 203 - "SpecialActivityStudentPage.vue"
-Cohesion: 0.06
-Nodes (28): activityId, ActivityInfo, busy, canAnswer, createError, createOpen, data, error (+20 more)
+Cohesion: 0.05
+Nodes (32): activityId, ActivityInfo, busy, canAnswer, countdownLabel, createError, createOpen, data (+24 more)
 
 ### Community 206 - "BasicImageTransformations"
 Cohesion: 0.67
@@ -829,10 +824,6 @@ Nodes (5): edgeLabelStyle(), edgeLines, linkPreview, nearestSide(), pointOf()
 ### Community 279 - "DocumentationPage.vue"
 Cohesion: 0.17
 Nodes (12): DOC_MODULES, DOC_TOPICS, DocModule, esc(), filtered, Modal, MODULE_ICONS, onCard() (+4 more)
-
-### Community 287 - "GameSocket"
-Cohesion: 0.22
-Nodes (5): GameSocket, 7.1 Lobby (`frontend/src/pages/GameLobbyPage.vue`), 7.2 Página de partida, 7. Frontend, QuestionEvent
 
 ### Community 288 - "handleMessage"
 Cohesion: 0.33
@@ -851,8 +842,8 @@ Cohesion: 0.38
 Nodes (9): downloadImage(), copyCode(), copyTable(), downloadFromButton(), flash(), handleMarkdownClick(), accentPalette, tableHeaderColor() (+1 more)
 
 ### Community 292 - "audio.ts"
-Cohesion: 0.36
-Nodes (7): arrayBufferToBase64(), cleanTextForTTS(), generateAndStoreTTS(), handleServeAudio(), handleTranscribeAudio(), handleUploadUserAudio(), segmentTextForTTS()
+Cohesion: 0.43
+Nodes (6): arrayBufferToBase64(), cleanTextForTTS(), generateAndStoreTTS(), handleServeAudio(), handleTranscribeAudio(), segmentTextForTTS()
 
 ### Community 293 - "put"
 Cohesion: 0.22
@@ -866,17 +857,17 @@ Nodes (5): Análisis del tablero Ludo (`ludo 2.jpg`), Casillas del recorrido, Eq
 Cohesion: 0.21
 Nodes (12): actionableTokens, arrowStyle(), cellCenterStyle(), cellForColor(), detectBoardEffects(), pieceCell(), pieceStyle(), sameCell() (+4 more)
 
-### Community 296 - "Uno-like educativo — especificación y plan de implementación"
-Cohesion: 0.22
-Nodes (8): 10. Pruebas, 11. Decisiones abiertas (con valor por defecto ya elegido), 13. Relación con los documentos existentes, 2. Decisiones fijadas (interpretación de los requisitos), 8. Casos borde (obligatorio cubrirlos), 9. Plan de implementación por fases, Criterios de aceptación, Uno-like educativo — especificación y plan de implementación
+### Community 296 - "submitForm"
+Cohesion: 0.33
+Nodes (7): closeModals(), deleteProduct(), loadInventory(), onKeydown(), submitForm(), submitSell(), uniqueSkuError()
 
-### Community 297 - ".fetch"
-Cohesion: 0.28
-Nodes (3): emptyTokens(), publicState(), safeDecode()
+### Community 297 - ".ready"
+Cohesion: 0.33
+Nodes (5): roll(), 8.1 REST (lobby y resultados), 8.2 WebSocket, 8. Contratos de API, 4. Máquina de estados
 
 ### Community 298 - "special-activity.ts"
-Cohesion: 0.10
-Nodes (49): 5.5 Banco de preguntas con dificultad media, BankQuestion, countQuestions(), Difficulty, ensureQuestionBank(), existingStems(), extractJsonArray(), generateBatch() (+41 more)
+Cohesion: 0.16
+Nodes (36): activeForStudent(), ActivityRow, activityStudents(), answersFor(), applyActivityGrades(), canManage(), clampInt(), createActivity() (+28 more)
 
 ### Community 300 - "teams.ts"
 Cohesion: 0.29
@@ -886,9 +877,9 @@ Nodes (9): GameColor, characterFallbackNumber(), characterUrl(), leaderUrl(), Te
 Cohesion: 0.31
 Nodes (9): clamp(), clampNodes(), initMap(), layoutNodes(), load(), measureBoard(), observeBoard(), repeatActivity() (+1 more)
 
-### Community 303 - "downloadBatch"
-Cohesion: 0.29
-Nodes (8): downloadAllBatches(), downloadBatch(), downloadResult(), postJson(), readErrorMessage(), releaseBlobUrl(), saveBlob(), sleep()
+### Community 303 - "selectFile"
+Cohesion: 0.33
+Nodes (6): onDrop(), onPhotoInput(), openAddModal(), resetForm(), selectFile(), showStatus()
 
 ### Community 305 - "google-maps.ts"
 Cohesion: 0.27
@@ -902,9 +893,9 @@ Nodes (7): addMsg(), callMiraiAI(), fallbackIngredientes(), onChatKey(), removeM
 Cohesion: 0.29
 Nodes (7): generateShoppingList(), openPlanSelector(), openRecipe(), plannedRecipe(), plannerKey(), plannerSummary, recipeById()
 
-### Community 310 - "Juego de cartas multijugador por equipos (análisis de viabilidad)"
-Cohesion: 0.29
-Nodes (6): 1. Veredicto, 2. Lo que ya se puede reutilizar, 4. Esfuerzo estimado (1 dev), 5. Riesgos reales, 6. Decisiones necesarias antes de implementar, Juego de cartas multijugador por equipos (análisis de viabilidad)
+### Community 310 - ".takeQuestion"
+Cohesion: 0.40
+Nodes (3): randomInt(), PendingQuestion, UnoDifficulty
 
 ### Community 312 - "fileExtension"
 Cohesion: 0.40
@@ -922,21 +913,17 @@ Nodes (4): Recipe, RECIPE_CARDS, RecipeCard, RECIPES
 Cohesion: 0.50
 Nodes (5): exportExcel(), exportPdf(), exportSectionExcel(), feedbackSummary(), fullName()
 
-### Community 316 - "1. Enfoque educativo"
-Cohesion: 0.40
-Nodes (5): 1. Enfoque educativo, A favor, Crítica: el ciclo educativo está incompleto, Prioridades que sí mueven la aguja (en orden), Riesgo principal: mezclar formativo con sumativo
+### Community 316 - "loadFromStudents"
+Cohesion: 1.00
+Nodes (3): loadFromStudents(), loadUsers(), setUsers()
 
 ### Community 317 - "SpecialActivityTeacherPage.vue"
-Cohesion: 0.09
-Nodes (21): act(), activityId, ActivityInfo, busy, confirmFinish(), data, error, isFullscreen (+13 more)
+Cohesion: 0.07
+Nodes (26): act(), activityId, ActivityInfo, busy, confirmFinish(), confirmRemove(), countdownLabel, data (+18 more)
 
 ### Community 318 - "SpecialActivitiesPanel.vue"
-Cohesion: 0.10
-Nodes (19): activeSectionId, activities, ActivityItem, AssignmentOption, closeActivity(), closingId, compatibleOptions, create() (+11 more)
-
-### Community 319 - "3. Arquitectura propuesta"
-Cohesion: 0.50
-Nodes (4): 3.1 Piezas, 3.2 Flujo, 3.3 Regla de oro, 3. Arquitectura propuesta
+Cohesion: 0.09
+Nodes (19): activeSection, activeSectionId, activities, ActivityItem, AssignmentOption, closingId, compatibleOptions, create() (+11 more)
 
 ### Community 320 - "optionLetter"
 Cohesion: 0.67
@@ -950,22 +937,22 @@ Nodes (3): displayAnswer(), optionLetter(), selectOption()
 
 ## Knowledge Gaps
 - **94 isolated node(s):** `@quasar/extras`, `quasar`, `@quasar/app-vite`, `@types/google.maps`, `@types/node` (+89 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3347 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **179 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3358 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **181 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `ServiceWorkerGlobalScope` connect `ServiceWorkerGlobalScope` to `Cloudflare Workers API & Types`, `EventTarget`?**
-  _High betweenness centrality (0.174) - this node is a cross-community bridge._
+  _High betweenness centrality (0.164) - this node is a cross-community bridge._
 - **What connects `@quasar/extras`, `quasar`, `@quasar/app-vite` to the rest of the system?**
   _94 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Cloudflare Workers API & Types` be split into smaller, more focused modules?**
   _Cohesion score 0.0021390374331550803 - nodes in this community are weakly interconnected._
-- **Why does `vue` connect `vue` to `Image Generation Page`, `TaskPage.vue`, `ChatPage.vue`, `MirrorPage.vue`, `Sales Page`, `ApaPage.vue`, `CoursesPage.vue`, `DietPage.vue`, `Projects Page`, `LocationPage.vue`, `CodePage.vue`, `AttendanceAdminPage.vue`, `InventoryPage.vue`, `InvestigationPage.vue`, `frontend/package.json`, `ClassroomDetailsPage.vue`, `ClassroomAdminPage.vue`, `SettingsPage.vue`, `ReportManage.vue`, `DocumentationPage.vue`, `HomePage.vue`, `Report Page`, `ChatMessageItem.vue`, `apiFetch`, `PanelPage.vue`, `LoginPage.vue`, `ActivityPage.vue`, `AttendancePage.vue`, `RegistrationPage.vue`, `realtime.ts`, `ClassroomPage.vue`, `UnoRoomPage.vue`, `ApiUsageAdminPage.vue`, `instalar.ts`, `GameRoomPage.vue`, `SpecialActivityTeacherPage.vue`, `SpecialActivitiesPanel.vue`, `settings.ts`, `SpecialActivityStudentPage.vue`, `GameLobbyPage.vue`, `vue-router`, `api.ts`, `highlight.ts`?**
-  _High betweenness centrality (0.126) - this node is a cross-community bridge._
+- **Why does `vue` connect `vue` to `Image Generation Page`, `TaskPage.vue`, `ChatPage.vue`, `MirrorPage.vue`, `Sales Page`, `ApaPage.vue`, `CoursesPage.vue`, `DietPage.vue`, `Projects Page`, `LocationPage.vue`, `CodePage.vue`, `AttendanceAdminPage.vue`, `InventoryPage.vue`, `InvestigationPage.vue`, `frontend/package.json`, `ClassroomDetailsPage.vue`, `ClassroomAdminPage.vue`, `SettingsPage.vue`, `ReportManage.vue`, `DocumentationPage.vue`, `HomePage.vue`, `Report Page`, `ChatMessageItem.vue`, `FormatPage.vue`, `PanelPage.vue`, `LoginPage.vue`, `ActivityPage.vue`, `AttendancePage.vue`, `RegistrationPage.vue`, `realtime.ts`, `ClassroomPage.vue`, `UnoRoomPage.vue`, `ApiUsageAdminPage.vue`, `instalar.ts`, `GameRoomPage.vue`, `SpecialActivityTeacherPage.vue`, `SpecialActivitiesPanel.vue`, `routes.ts`, `settings.ts`, `MenuToggle.vue`, `SpecialActivityStudentPage.vue`, `GameLobbyPage.vue`, `VerifyPage.vue`, `highlight.ts`?**
+  _High betweenness centrality (0.125) - this node is a cross-community bridge._
 - **Should `jsonResponse` be split into smaller, more focused modules?**
-  _Cohesion score 0.0844496214327315 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07628270472307169 - nodes in this community are weakly interconnected._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

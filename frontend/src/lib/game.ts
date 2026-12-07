@@ -117,7 +117,7 @@ export interface GameMessage {
   [key: string]: unknown;
 }
 
-/* ─────────────── Uno educativo (beta) ─────────────── */
+/* ─────────────── Uno educativo ─────────────── */
 
 export type UnoColor = 'azul' | 'amarillo' | 'rosa' | 'verde';
 export type UnoValue =

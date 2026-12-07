@@ -1,7 +1,7 @@
 <template>
   <header class="header">
     <MenuToggle />
-    <div class="header-title">Uno <span class="beta">BETA</span></div>
+    <div class="header-title">Uno</div>
   </header>
 
   <div class="uno-page">
@@ -9,14 +9,13 @@
       <div>
         <h1 class="room-title">
           Sala <span class="code">{{ code }}</span>
-          <span class="beta beta--inline">BETA</span>
         </h1>
         <p v-if="state" class="muted small">
           {{ statusText }}
           · {{ playablePlayers.length }}/{{ state.maxPlayers }} jugadores
           <span class="badge">Ronda {{ state.round }}</span>
         </p>
-        <p v-else class="muted small">Uno educativo en pruebas. Puede cambiar.</p>
+        <p v-else class="muted small">Uno educativo.</p>
       </div>
       <div class="top-actions">
         <button class="btn-secondary" type="button" @click="copyCode">{{ copied ? 'Copiado' : 'Copiar código' }}</button>
@@ -30,10 +29,6 @@
       <!-- Lobby -->
       <section v-if="state.status === 'lobby'" class="game-card">
         <h2>Jugadores</h2>
-        <p class="beta-note">
-          <span class="beta">BETA</span>
-          Estás probando el Uno educativo. Las reglas y la interfaz pueden cambiar.
-        </p>
         <ul class="player-list">
           <li v-for="p in state.players" :key="p.id" class="player-item">
             <span class="avatar">{{ initials(p.nickname) }}</span>
@@ -867,34 +862,6 @@ void UNO_COLORS;
 
 [data-theme="dark"] .uno-page {
   --bad: #ffb4ab;
-}
-
-.beta {
-  display: inline-block;
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: linear-gradient(120deg, #ff9800, #ff5722);
-  color: #fff;
-  vertical-align: middle;
-}
-
-.beta--inline {
-  margin-left: 8px;
-  font-size: 0.55rem;
-}
-
-.beta-note {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  background: var(--secondary-container);
-  border-radius: 12px;
-  padding: 10px 12px;
 }
 
 .room-top {

@@ -29,6 +29,17 @@
 
     <template v-else>
       <form v-if="formOpen" class="sa-form" @submit.prevent="create">
+        <div v-if="activeSection" class="sa-section-summary">
+          <div class="sa-section-summary-title">
+            <span class="sa-section-summary-name">{{ activeSection.name }}</span>
+            <span v-if="activeSection.course_title" class="sa-section-summary-course">{{ activeSection.course_title }}</span>
+          </div>
+          <div class="sa-section-summary-meta">
+            <span>Inicio: {{ formatDate(activeSection.start_date) }}</span>
+            <span v-if="activeSection.classroom">Aula: {{ activeSection.classroom }}</span>
+            <span>{{ Number(activeSection.student_count) || 0 }} estudiante{{ Number(activeSection.student_count) === 1 ? '' : 's' }}</span>
+          </div>
+        </div>
         <div class="form-row">
           <div class="form-group">
             <label>Título</label>
@@ -59,6 +70,14 @@
           <div class="form-group">
             <label>Número de preguntas *</label>
             <input v-model.number="form.questionCount" type="number" min="1" max="15" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Segundos por pregunta *</label>
+            <input v-model.number="form.timePerQuestion" type="number" min="0" max="600" required>
+            <small class="sa-help">Tiempo para responder cada pregunta antes de que se deshabilite. Escribe 0 para no poner límite.</small>
           </div>
         </div>
 
@@ -113,6 +132,7 @@
               <p class="sa-card-meta">
                 {{ activity.mode === 'group' ? 'Grupal' : 'Individual' }}
                 · {{ activity.question_count }} preguntas
+                · {{ activity.time_per_question > 0 ? `${activity.time_per_question}s c/u` : 'Sin límite de tiempo' }}
                 · {{ activity.is_graded ? `${activity.points} pts` : 'Formativa' }}
               </p>
             </div>
@@ -152,6 +172,10 @@ interface AssignmentOption {
 interface SectionOption {
   id: string | number;
   name: string;
+  course_title?: string | null;
+  start_date?: string | null;
+  classroom?: string | null;
+  student_count?: number | string | null;
 }
 
 interface ActivityItem {
@@ -159,6 +183,7 @@ interface ActivityItem {
   title: string;
   mode: 'individual' | 'group';
   question_count: number;
+  time_per_question: number;
   points: number;
   is_graded: boolean;
   status: 'open' | 'running' | 'finished';
@@ -183,12 +208,23 @@ const closingId = ref('');
 
 const sectionOptions = computed<SectionOption[]>(() => props.sections ?? []);
 const activeSectionId = ref(props.sectionId);
+const activeSection = computed(() =>
+  sectionOptions.value.find((sec) => String(sec.id) === activeSectionId.value) ?? null,
+);
+
+function formatDate(value?: string | null): string {
+  if (!value) return 'Sin fecha';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString('es', { day: '2-digit', month: 'short', year: 'numeric' });
+}
 
 const form = reactive({
   title: '',
   assignmentId: '',
   mode: 'individual' as 'individual' | 'group',
   questionCount: 10,
+  timePerQuestion: 30,
   maxStudents: 0,
   allowGroups: false,
   isGraded: true,
@@ -250,6 +286,7 @@ async function create() {
         title: form.title || undefined,
         mode: form.mode,
         question_count: form.questionCount,
+        time_per_question: form.timePerQuestion,
         max_students: form.maxStudents,
         allow_groups: form.allowGroups,
         is_graded: form.isGraded,
@@ -329,6 +366,17 @@ watch(compatibleOptions, (options) => {
   margin-bottom: 24px;
   animation: sat-rise 0.35s var(--ease-smooth, ease) both;
 }
+.sa-section-summary {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent-color) 26%, var(--glass-border));
+  background: color-mix(in srgb, var(--accent-color) 9%, var(--glass-bg));
+}
+.sa-section-summary-title { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.sa-section-summary-name { font-weight: 800; color: var(--text-primary); }
+.sa-section-summary-course { font-size: .8rem; color: var(--text-secondary); }
+.sa-section-summary-meta { display: flex; gap: 16px; flex-wrap: wrap; font-size: .82rem; color: var(--text-secondary); }
 .sa-form .form-row { display: flex; gap: 16px; flex-wrap: wrap; }
 .sa-form .form-group { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 6px; }
 .sa-form label { font-size: .85rem; font-weight: 700; color: var(--text-primary); }

@@ -75,10 +75,11 @@
             <div class="sp-progress-track">
               <div class="sp-progress-fill" :style="{ width: progressPercent + '%' }"></div>
             </div>
-            <div class="sp-progress-meta">
-              <span>Pregunta {{ data.question.index + 1 }} de {{ data.activity.question_count }}</span>
-              <span>{{ data.answered_count }} / {{ data.teams.length }} respondieron</span>
-            </div>
+          <div class="sp-progress-meta">
+            <span>Pregunta {{ data.question.index + 1 }} de {{ data.activity.question_count }}</span>
+            <span v-if="countdownLabel" class="sp-countdown" :class="{ 'is-over': timeExpired }">{{ countdownLabel }}</span>
+            <span>{{ data.answered_count }} / {{ data.teams.length }} respondieron</span>
+          </div>
           </div>
 
           <div class="sp-question">
@@ -93,7 +94,7 @@
               type="button"
               class="sp-option"
               :class="optionClasses(i)"
-              :disabled="!canAnswer || data.me?.answered || busy"
+              :disabled="!canAnswer || data.me?.answered || busy || timeExpired"
               @click="selectOption(i)"
             >
               <span class="sp-option-letter">{{ optionLetter(i) }}</span>
@@ -109,6 +110,9 @@
 
           <div v-if="data.me?.answered && !data.activity.revealed" class="sp-waiting-box">
             ✅ Respuesta registrada. Espera a que el profesor revele la respuesta correcta.
+          </div>
+          <div v-else-if="timeExpired" class="sp-waiting-box">
+            ⏱ Se acabó el tiempo para responder esta pregunta.
           </div>
           <div v-else-if="!canAnswer" class="sp-waiting-box">
             {{ data.activity.mode === 'group' ? 'El líder de tu grupo es quien responde.' : 'Esperando tu turno…' }}
@@ -195,6 +199,7 @@ interface ActivityInfo {
   points: number;
   is_graded: boolean;
   question_count: number;
+  time_per_question: number;
   status: 'open' | 'running' | 'finished';
   current_index: number;
   revealed: boolean;
@@ -226,6 +231,7 @@ interface MeInfo {
 interface StateResponse {
   activity: ActivityInfo;
   question: QuestionInfo | null;
+  question_deadline: number | null;
   teams: TeamInfo[];
   answered_count: number;
   all_answered: boolean;
@@ -256,6 +262,8 @@ const students = ref<SectionStudent[]>([]);
 const selectedStudents = ref<string[]>([]);
 const createError = ref('');
 const pendingChoice = ref<number | null>(null);
+const nowMs = ref(Date.now());
+let ticker: ReturnType<typeof setInterval> | null = null;
 
 const statusLabel = computed(() => {
   const status = data.value?.activity.status;
@@ -264,6 +272,17 @@ const statusLabel = computed(() => {
 const myTeam = computed(() => {
   const teamId = data.value?.me?.team_id;
   return teamId ? data.value?.teams.find((t) => t.id === teamId) ?? null : null;
+});
+const remainingSeconds = computed(() => {
+  const deadline = data.value?.question_deadline ?? null;
+  if (!deadline) return null;
+  return Math.max(0, Math.ceil(deadline - nowMs.value / 1000));
+});
+const timeExpired = computed(() => remainingSeconds.value === 0);
+const countdownLabel = computed(() => {
+  const value = remainingSeconds.value;
+  if (value === null) return '';
+  return value === 0 ? '⏱ Tiempo agotado' : `⏱ ${value}s`;
 });
 const canAnswer = computed(() => {
   const me = data.value?.me;
@@ -406,12 +425,16 @@ async function createTeam() {
 }
 
 function selectOption(index: number) {
-  if (!canAnswer.value || data.value?.me?.answered || data.value?.activity.revealed) return;
+  if (!canAnswer.value || data.value?.me?.answered || data.value?.activity.revealed || timeExpired.value) return;
   pendingChoice.value = index;
 }
 
 async function confirmAnswer() {
   if (pendingChoice.value === null || busy.value) return;
+  if (timeExpired.value) {
+    pendingChoice.value = null;
+    return;
+  }
   const choice = pendingChoice.value;
   pendingChoice.value = null;
   busy.value = true;
@@ -435,10 +458,14 @@ onMounted(async () => {
   timer = setInterval(() => {
     if (!busy.value && !createOpen.value && pendingChoice.value === null) void load();
   }, 2000);
+  ticker = setInterval(() => {
+    nowMs.value = Date.now();
+  }, 1000);
 });
 
 onUnmounted(() => {
   if (timer) clearInterval(timer);
+  if (ticker) clearInterval(ticker);
 });
 </script>
 
@@ -501,7 +528,9 @@ onUnmounted(() => {
 .sp-empty { color: var(--text-secondary); font-size: .88rem; }
 .sp-progress-track { height: 10px; border-radius: 999px; background: var(--secondary-container); overflow: hidden; }
 .sp-progress-fill { height: 100%; background: var(--accent-gradient); transition: width 0.35s var(--ease-smooth, ease); }
-.sp-progress-meta { display: flex; justify-content: space-between; margin: 8px 0 18px; font-size: .85rem; color: var(--text-secondary); }
+.sp-progress-meta { display: flex; justify-content: space-between; margin: 8px 0 18px; font-size: .85rem; color: var(--text-secondary); flex-wrap: wrap; gap: 6px; }
+.sp-countdown { font-weight: 800; color: var(--accent-color); }
+.sp-countdown.is-over { color: var(--sp-bad); }
 .sp-question { animation: sp-rise 0.35s var(--ease-smooth, ease) both; }
 .sp-question-label { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-color); margin-bottom: 8px; }
 .sp-question-text { font-size: clamp(1.25rem, 2.8vw, 2rem); line-height: 1.25; margin: 0 0 20px; color: var(--text-primary); }

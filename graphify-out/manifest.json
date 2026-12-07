@@ -408,15 +408,15 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/ClassroomAdminPage.vue": {
-    "mtime": 1796084948.5434835,
-    "seen": 1796085025.22965,
-    "ast_hash": "d521a69e37415565888b35519cd4a192",
+    "mtime": 1796601811.6760914,
+    "seen": 1796601896.9866338,
+    "ast_hash": "16350b7e47e0b57ca5be9a166aefa029",
     "semantic_hash": ""
   },
   "frontend/src/pages/ClassroomDetailsPage.vue": {
-    "mtime": 1795999826.2709153,
-    "seen": 1795999868.5677469,
-    "ast_hash": "656e39467af461782253ed70047ac311",
+    "mtime": 1796601811.9318864,
+    "seen": 1796601896.9866376,
+    "ast_hash": "e2b641c83764e6ec59aadd6cfef3ddc0",
     "semantic_hash": ""
   },
   "frontend/src/pages/ClassroomPage.vue": {
@@ -1410,15 +1410,15 @@
     "semantic_hash": ""
   },
   "frontend/src/lib/game.ts": {
-    "mtime": 1796149378.4831047,
-    "seen": 1796149552.6733174,
-    "ast_hash": "5026cbd40b0334c4344da4d72f19b96e",
+    "mtime": 1796601807.0982375,
+    "seen": 1796601896.9787824,
+    "ast_hash": "7ac8ef6939cbcfa1a7ede17e6f4ee806",
     "semantic_hash": ""
   },
   "frontend/src/pages/GameLobbyPage.vue": {
-    "mtime": 1795487244.120255,
-    "seen": 1795487560.750689,
-    "ast_hash": "4fac6b50cfdb4fc6de736fa426ede8b6",
+    "mtime": 1796601836.0543969,
+    "seen": 1796601896.9892147,
+    "ast_hash": "86f197de6eac05461f828f29253d5880",
     "semantic_hash": ""
   },
   "frontend/src/pages/GameRoomPage.vue": {
@@ -1566,9 +1566,9 @@
     "semantic_hash": ""
   },
   "workers/lib/task-modes.ts": {
-    "mtime": 1795485608.2127004,
-    "seen": 1795487560.767966,
-    "ast_hash": "20d473298f5d56eb50280eddce0f9a84",
+    "mtime": 1796601807.0093422,
+    "seen": 1796601897.0184479,
+    "ast_hash": "bb9e94cc2514e7862c56b22872d99339",
     "semantic_hash": ""
   },
   "workers/lib/task-progress.ts": {
@@ -1584,9 +1584,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/UnoRoomPage.vue": {
-    "mtime": 1796149459.2539332,
-    "seen": 1796149552.6933131,
-    "ast_hash": "91eea51edd7386dce7328f83a84f5643",
+    "mtime": 1796601836.5537958,
+    "seen": 1796601897.000231,
+    "ast_hash": "ac207464a0973967d7a43ad86fdff5f5",
     "semantic_hash": ""
   },
   "workers/durable/UnoRoom.ts": {
@@ -2154,27 +2154,27 @@
     "semantic_hash": ""
   },
   "frontend/src/components/SpecialActivitiesPanel.vue": {
-    "mtime": 1796084967.95055,
-    "seen": 1796085025.2184339,
-    "ast_hash": "068988ab0dccc7dcbe687a95b844c52e",
+    "mtime": 1796603084.3648298,
+    "seen": 1796603211.888124,
+    "ast_hash": "bfaabc379f93cabaa97edacbb4f23bbe",
     "semantic_hash": ""
   },
   "frontend/src/pages/SpecialActivityStudentPage.vue": {
-    "mtime": 1795999789.523947,
-    "seen": 1795999868.5698001,
-    "ast_hash": "f66115f34ef96af6a8aa97637573dbf4",
+    "mtime": 1796603178.7995062,
+    "seen": 1796603211.8954701,
+    "ast_hash": "3083296a81dba473e394a88684919e20",
     "semantic_hash": ""
   },
   "frontend/src/pages/SpecialActivityTeacherPage.vue": {
-    "mtime": 1796006112.5478556,
-    "seen": 1796006152.1390758,
-    "ast_hash": "ab4b13105e3031734a3eef5c95aa9f42",
+    "mtime": 1796603128.1420126,
+    "seen": 1796603211.8954718,
+    "ast_hash": "e985ded91e216f0a96569e8917662173",
     "semantic_hash": ""
   },
   "workers/routes/special-activity.ts": {
-    "mtime": 1796084857.3745048,
-    "seen": 1796085025.2498512,
-    "ast_hash": "4c3fc736541dbf28a5d585760f675674",
+    "mtime": 1796603047.1174493,
+    "seen": 1796603211.9013336,
+    "ast_hash": "276b9d7acc188e1b28e9e293851c8c43",
     "semantic_hash": ""
   },
   "carta-uno/+2 amarillo.jpg": {

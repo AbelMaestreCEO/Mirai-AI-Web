@@ -62,5 +62,5 @@ export const TASK_MODE_LABELS: Record<TaskMode, string> = {
   find_bug: 'Encuentra el bug',
   order_code: 'Ordena el código',
   ludo: 'Ludo multijugador',
-  uno: 'Uno educativo (beta)',
+  uno: 'Uno educativo',
 };

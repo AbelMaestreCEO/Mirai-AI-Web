@@ -284,7 +284,7 @@
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
             <button class="ludo-link" type="button" @click="startChangeModes">🔁 Cambiar modos</button>
             <button v-if="selectedModes.includes('ludo')" class="ludo-link" type="button" @click="openLudo">🎲 Jugar Ludo multijugador</button>
-            <button v-if="selectedModes.includes('uno')" class="ludo-link" type="button" @click="openUno">🃏 Jugar Uno educativo (BETA)</button>
+            <button v-if="selectedModes.includes('uno')" class="ludo-link" type="button" @click="openUno">🃏 Jugar Uno educativo</button>
           </div>
         </div>
 
@@ -706,7 +706,7 @@ const METHOD_LABELS: Record<TaskMethod, string> = {
   find_bug: 'Encuentra el bug',
   order_code: 'Ordena el código',
   ludo: 'Ludo multijugador',
-  uno: 'Uno educativo (beta)',
+  uno: 'Uno educativo',
 };
 
 const TASK_MODE_META: Record<string, { icon: string; label: string; description: string }> = {
@@ -722,7 +722,7 @@ const TASK_MODE_META: Record<string, { icon: string; label: string; description:
   find_bug: { icon: '🐞', label: 'Encuentra el bug', description: 'Marca las líneas con errores.' },
   order_code: { icon: '🔀', label: 'Ordena el código', description: 'Reordena las líneas del programa.' },
   ludo: { icon: '🎲', label: 'Ludo multijugador', description: 'Juega con la clase y suma puntos.' },
-  uno: { icon: '🃏', label: 'Uno educativo (beta)', description: 'Cartas y preguntas en pruebas.' },
+  uno: { icon: '🃏', label: 'Uno educativo', description: 'Cartas y preguntas para repasar.' },
 };
 
 const TASK_MODE_GROUPS: { id: string; label: string; icon: string; modes: TaskMethod[] }[] = [
