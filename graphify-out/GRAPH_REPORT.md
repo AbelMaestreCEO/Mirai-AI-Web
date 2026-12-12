@@ -1,7 +1,7 @@
 # Graph Report - Mirai-AI-Web  (2026-12-11)
 
 ## Corpus Check
-- 199 files · ~1,342,395 words
+- 199 files · ~1,342,479 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 38 file(s) not represented in the graph (top: .css 14, .xml 7, (none) 3)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d9546068`
+- Built from commit: `990f6a2b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -636,7 +636,7 @@ Nodes (11): compilerOptions, isolatedModules, lib, module, moduleResolution, noE
 
 ### Community 81 - "GameLobbyPage.vue"
 Cohesion: 0.07
-Nodes (30): actionError, busyCode, cancelRoom(), canCreate, createdCode, createRoom(), creating, error (+22 more)
+Nodes (31): actionError, busyCode, cancelRoom(), canCreate, createdCode, createRoom(), creating, error (+23 more)
 
 ### Community 82 - "StreamError"
 Cohesion: 0.18

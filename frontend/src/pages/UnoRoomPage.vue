@@ -791,7 +791,13 @@ async function startGame(): Promise<void> {
 
 function leaveRoom(): void {
   const assignmentId = typeof route.query.assignment_id === 'string' ? route.query.assignment_id : '';
-  void router.replace({ path: '/game', query: assignmentId ? { assignment_id: assignmentId } : {} });
+  void router.replace({
+    path: '/game',
+    query: {
+      ...(assignmentId ? { assignment_id: assignmentId } : {}),
+      game_type: 'uno',
+    },
+  });
 }
 
 async function copyCode(): Promise<void> {

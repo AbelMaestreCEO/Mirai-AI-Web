@@ -408,15 +408,15 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/ClassroomAdminPage.vue": {
-    "mtime": 1796605605.4222107,
-    "seen": 1796605704.3757503,
-    "ast_hash": "90e35995de3c8ce3588bd229d517dd4b",
+    "mtime": 1797039908.7452793,
+    "seen": 1797040280.4718103,
+    "ast_hash": "3c551a524ea8f84ce7baacd202a960d6",
     "semantic_hash": ""
   },
   "frontend/src/pages/ClassroomDetailsPage.vue": {
-    "mtime": 1796601811.9318864,
-    "seen": 1796601896.9866376,
-    "ast_hash": "e2b641c83764e6ec59aadd6cfef3ddc0",
+    "mtime": 1797039905.214258,
+    "seen": 1797040280.471812,
+    "ast_hash": "f4804a956412505dde7c26cdceb40040",
     "semantic_hash": ""
   },
   "frontend/src/pages/ClassroomPage.vue": {
@@ -630,9 +630,9 @@
     "semantic_hash": "25f643efdbb0ad0191e1ae3ddb57bab2"
   },
   "workers/env.d.ts": {
-    "mtime": 1795485735.9342027,
-    "seen": 1795487560.7626095,
-    "ast_hash": "5e58452e0f614669c92d6d3d63a444ad",
+    "mtime": 1797039785.790226,
+    "seen": 1797040280.4752417,
+    "ast_hash": "9ccdbd7aa1afbbb8d931c2528e87bbd9",
     "semantic_hash": ""
   },
   "workers/lib/ai-models.ts": {
@@ -900,9 +900,9 @@
     "semantic_hash": "7b3dc21a900dfc4372c9da83a6ad60ac"
   },
   "workers/worker.ts": {
-    "mtime": 1795485742.7466774,
-    "seen": 1795487560.7825074,
-    "ast_hash": "d63444e9f74c85e769e4cb3f951bcceb",
+    "mtime": 1797039730.796288,
+    "seen": 1797040280.479776,
+    "ast_hash": "a65c49e45145ef4171088198b98c6b61",
     "semantic_hash": ""
   },
   "android/manifest-checksum.txt": {
@@ -1404,21 +1404,21 @@
     "semantic_hash": ""
   },
   "workers/routes/game.ts": {
-    "mtime": 1797037258.7286367,
-    "seen": 1797037356.0179398,
-    "ast_hash": "d31b7d930f1d22b982ec0ceb28ec06c6",
+    "mtime": 1797039754.0280607,
+    "seen": 1797040280.4783237,
+    "ast_hash": "a6f84aeb8e8698d8325f44a9f6ba77d5",
     "semantic_hash": ""
   },
   "frontend/src/lib/game.ts": {
-    "mtime": 1797037783.3262103,
-    "seen": 1797037867.139259,
-    "ast_hash": "f170f41bbd979ca871a578ff0258b16c",
+    "mtime": 1797039807.7817657,
+    "seen": 1797040280.469974,
+    "ast_hash": "6c776c3becdd1288392fd2bb0732c0b2",
     "semantic_hash": ""
   },
   "frontend/src/pages/GameLobbyPage.vue": {
-    "mtime": 1797037321.4303951,
-    "seen": 1797037356.0123975,
-    "ast_hash": "58fbb1d0e510b13a69a79205a937a4a8",
+    "mtime": 1797039873.6470847,
+    "seen": 1797040280.4724872,
+    "ast_hash": "66d6643edd64b54ad1cc94634fed6bb0",
     "semantic_hash": ""
   },
   "frontend/src/pages/GameRoomPage.vue": {
@@ -1566,9 +1566,9 @@
     "semantic_hash": ""
   },
   "workers/lib/task-modes.ts": {
-    "mtime": 1796601807.0093422,
-    "seen": 1796601897.0184479,
-    "ast_hash": "bb9e94cc2514e7862c56b22872d99339",
+    "mtime": 1797039761.1096907,
+    "seen": 1797040280.476609,
+    "ast_hash": "6e38f541785c9ea07548e8867dd29bb8",
     "semantic_hash": ""
   },
   "workers/lib/task-progress.ts": {
@@ -1578,9 +1578,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/GameRoomEntry.vue": {
-    "mtime": 1795487187.030142,
-    "seen": 1795487560.750695,
-    "ast_hash": "76d03164ee39ff3361b71c54b3fc7e52",
+    "mtime": 1797039856.9552276,
+    "seen": 1797040280.472489,
+    "ast_hash": "a3c6a80f96a1ee0b78c0f11b381e1257",
     "semantic_hash": ""
   },
   "frontend/src/pages/UnoRoomPage.vue": {
@@ -2331,6 +2331,36 @@
     "mtime": 1797038542.2005606,
     "seen": 1797038597.5626593,
     "ast_hash": "09d541d26d450cb23956216fa8a71c55",
+    "semantic_hash": ""
+  },
+  "frontend/src/pages/ScrabbleRoomPage.vue": {
+    "mtime": 1797040249.5038407,
+    "seen": 1797040280.4737728,
+    "ast_hash": "852af43716040d042d9b5664d5f6989e",
+    "semantic_hash": ""
+  },
+  "workers/durable/ScrabbleRoom.ts": {
+    "mtime": 1797040151.5322049,
+    "seen": 1797040280.4751604,
+    "ast_hash": "0f62f8ee4e27183a313647d773f86777",
+    "semantic_hash": ""
+  },
+  "workers/lib/scrabble-engine.ts": {
+    "mtime": 1797040209.6858091,
+    "seen": 1797040280.476526,
+    "ast_hash": "94c9e68f60cf196cf6b65f109f9de4a3",
+    "semantic_hash": ""
+  },
+  "public/data/es-words-LICENSE.txt": {
+    "mtime": 1797039676.6534743,
+    "seen": 1797040280.4803777,
+    "ast_hash": "2e1ab821b48e23bdad6c4334229b34ac",
+    "semantic_hash": ""
+  },
+  "public/data/es-words.txt": {
+    "mtime": 1797039649.1429327,
+    "seen": 1797040280.4803789,
+    "ast_hash": "71e82618d9a483273f1c9998acaeac17",
     "semantic_hash": ""
   }
 }

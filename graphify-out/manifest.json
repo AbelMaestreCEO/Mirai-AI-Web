@@ -414,9 +414,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/ClassroomDetailsPage.vue": {
-    "mtime": 1797039905.214258,
-    "seen": 1797040280.471812,
-    "ast_hash": "f4804a956412505dde7c26cdceb40040",
+    "mtime": 1797042122.36534,
+    "seen": 1797042190.8762465,
+    "ast_hash": "65c574bd6c3dbac86c6971f8308adb9e",
     "semantic_hash": ""
   },
   "frontend/src/pages/ClassroomPage.vue": {
@@ -1404,9 +1404,9 @@
     "semantic_hash": ""
   },
   "workers/routes/game.ts": {
-    "mtime": 1797039754.0280607,
-    "seen": 1797040280.4783237,
-    "ast_hash": "a6f84aeb8e8698d8325f44a9f6ba77d5",
+    "mtime": 1797042149.4197483,
+    "seen": 1797042190.8824353,
+    "ast_hash": "67af8771cf96c986091f8c1b2bafdb9f",
     "semantic_hash": ""
   },
   "frontend/src/lib/game.ts": {
@@ -1416,15 +1416,15 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/GameLobbyPage.vue": {
-    "mtime": 1797039873.6470847,
-    "seen": 1797040280.4724872,
-    "ast_hash": "66d6643edd64b54ad1cc94634fed6bb0",
+    "mtime": 1797042205.0065587,
+    "seen": 1797042228.9032967,
+    "ast_hash": "1e9ce483712807525a41f59e646ff08f",
     "semantic_hash": ""
   },
   "frontend/src/pages/GameRoomPage.vue": {
-    "mtime": 1795612614.2011194,
-    "seen": 1795612916.4546847,
-    "ast_hash": "68f78bc9bf1429f5c50a7af43741de7c",
+    "mtime": 1797042153.2324784,
+    "seen": 1797042190.8769379,
+    "ast_hash": "5da9ff680c088e1c956adb368266c0d0",
     "semantic_hash": ""
   },
   "workers/lib/game-questions.ts": {
@@ -1578,15 +1578,15 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/GameRoomEntry.vue": {
-    "mtime": 1797039856.9552276,
-    "seen": 1797040280.472489,
-    "ast_hash": "a3c6a80f96a1ee0b78c0f11b381e1257",
+    "mtime": 1797042162.0297093,
+    "seen": 1797042190.876937,
+    "ast_hash": "61b1f3d34f4f7818258a46cbccd043f0",
     "semantic_hash": ""
   },
   "frontend/src/pages/UnoRoomPage.vue": {
-    "mtime": 1797037841.091124,
-    "seen": 1797037867.1439774,
-    "ast_hash": "5f7812248413db4ab67d28d078d7ae7e",
+    "mtime": 1797042156.1221628,
+    "seen": 1797042190.8784227,
+    "ast_hash": "56d91972a8638db68768b5b92d4417b1",
     "semantic_hash": ""
   },
   "workers/durable/UnoRoom.ts": {
@@ -2334,9 +2334,9 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/ScrabbleRoomPage.vue": {
-    "mtime": 1797040249.5038407,
-    "seen": 1797040280.4737728,
-    "ast_hash": "852af43716040d042d9b5664d5f6989e",
+    "mtime": 1797042159.1892338,
+    "seen": 1797042190.8780968,
+    "ast_hash": "0c48cbffc5abcb4b9eaa3988da841c3e",
     "semantic_hash": ""
   },
   "workers/durable/ScrabbleRoom.ts": {

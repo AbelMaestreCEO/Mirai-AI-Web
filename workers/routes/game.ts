@@ -299,8 +299,13 @@ async function listRooms(request: Request, env: Env, url: URL, corsHeaders: Reco
     return jsonResponse({ error: 'assignment_id o section_id requerido' }, 400, corsHeaders);
   }
 
+  const gameType = url.searchParams.get('game_type');
+  if (gameType && !GAME_TYPES.has(gameType)) {
+    return jsonResponse({ error: 'game_type inválido' }, 400, corsHeaders);
+  }
+
   let filter: string;
-  let bindValue: string;
+  const bindValues: string[] = [];
 
   if (assignmentId) {
     const assignment = await getAssignment(assignmentId, env);
@@ -309,7 +314,7 @@ async function listRooms(request: Request, env: Env, url: URL, corsHeaders: Reco
       return jsonResponse({ error: 'No tienes acceso a esta tarea' }, 403, corsHeaders);
     }
     filter = 'r.assignment_id = ?';
-    bindValue = assignmentId;
+    bindValues.push(assignmentId);
   } else {
     const section = await env.MIRAI_AI_DB.prepare('SELECT professor_dni FROM sections WHERE id = ?')
       .bind(sectionId)
@@ -320,7 +325,11 @@ async function listRooms(request: Request, env: Env, url: URL, corsHeaders: Reco
       return jsonResponse({ error: 'No perteneces a esta sección' }, 403, corsHeaders);
     }
     filter = 'r.section_id = ?';
-    bindValue = sectionId!;
+    bindValues.push(sectionId!);
+  }
+  if (gameType) {
+    filter += ' AND r.game_type = ?';
+    bindValues.push(gameType);
   }
 
   // Solo salas con hueco, ordenadas por huecos libres. group_concat devuelve los
@@ -339,7 +348,7 @@ async function listRooms(request: Request, env: Env, url: URL, corsHeaders: Reco
       HAVING COUNT(p.user_dni) < r.max_players
       ORDER BY (r.max_players - COUNT(p.user_dni)) DESC, r.created_at DESC`
   )
-    .bind(bindValue)
+    .bind(...bindValues)
     .all<any>();
 
   const rooms = (rows.results ?? []).map((row: any) => {

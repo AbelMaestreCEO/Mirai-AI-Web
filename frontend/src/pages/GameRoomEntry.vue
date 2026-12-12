@@ -47,7 +47,14 @@ onMounted(async () => {
 
 function goLobby(): void {
   const assignmentId = typeof route.query.assignment_id === 'string' ? route.query.assignment_id : '';
-  void router.replace({ path: '/game', query: assignmentId ? { assignment_id: assignmentId } : {} });
+  const gameType = kind.value === 'uno' ? 'uno' : kind.value === 'scrabble' ? 'scrabble' : 'ludo';
+  void router.replace({
+    path: '/game',
+    query: {
+      ...(assignmentId ? { assignment_id: assignmentId } : {}),
+      game_type: gameType,
+    },
+  });
 }
 </script>
 

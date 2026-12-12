@@ -965,17 +965,17 @@ function openActivity(next: TaskMethod | null) {
 
 function openLudo(): void {
   method.value = 'ludo';
-  goToPage(router, 'game', `assignment_id=${encodeURIComponent(assignmentId.value)}`);
+  goToPage(router, 'game', `assignment_id=${encodeURIComponent(assignmentId.value)}&game_type=ludo`);
 }
 
 function openUno(): void {
   method.value = 'uno';
-  goToPage(router, 'game', `assignment_id=${encodeURIComponent(assignmentId.value)}`);
+  goToPage(router, 'game', `assignment_id=${encodeURIComponent(assignmentId.value)}&game_type=uno`);
 }
 
 function openScrabble(): void {
   method.value = 'scrabble';
-  goToPage(router, 'game', `assignment_id=${encodeURIComponent(assignmentId.value)}`);
+  goToPage(router, 'game', `assignment_id=${encodeURIComponent(assignmentId.value)}&game_type=scrabble`);
 }
 
 function startLearning(mode: 'theory' | 'quiz' | 'practice') {

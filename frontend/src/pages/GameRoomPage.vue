@@ -1038,7 +1038,13 @@ async function leaveRoom(): Promise<void> {
   socket?.close();
   await api.post(`/api/game/rooms/${code}/leave`, {}).catch(() => null);
   const assignmentId = typeof route.query.assignment_id === 'string' ? route.query.assignment_id : '';
-  void router.replace({ path: '/game', query: assignmentId ? { assignment_id: assignmentId } : {} });
+  void router.replace({
+    path: '/game',
+    query: {
+      ...(assignmentId ? { assignment_id: assignmentId } : {}),
+      game_type: 'ludo',
+    },
+  });
 }
 </script>
 

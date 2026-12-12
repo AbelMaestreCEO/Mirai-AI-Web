@@ -1,7 +1,7 @@
 <template>
   <header class="header">
     <MenuToggle />
-    <div class="header-title">Juegos</div>
+    <div class="header-title">{{ gameLabel }}</div>
   </header>
 
   <div class="game-page">
@@ -50,14 +50,6 @@
       <section v-if="canCreate" class="game-card">
         <h2>Crear sala</h2>
         <p class="muted small">Solo puedes tener una sala activa a la vez. Expira sola en 2 horas.</p>
-        <label class="field">
-          <span>Juego</span>
-          <select v-model="gameType" class="select" @change="onGameTypeChange">
-            <option value="ludo">Ludo multijugador</option>
-            <option value="uno">Uno educativo</option>
-            <option value="scrabble">Scrabble educativo</option>
-          </select>
-        </label>
         <div class="create-grid">
           <label class="field">
             <span>Jugadores</span>
@@ -234,17 +226,22 @@ const creating = ref(false);
 const createdCode = ref('');
 const joinCode = ref('');
 const busyCode = ref('');
-const form = reactive({ max_players: 4, turn_seconds: 40 });
-const gameType = ref<'ludo' | 'uno' | 'scrabble'>('ludo');
+
+const GAME_TYPES = ['ludo', 'uno', 'scrabble'] as const;
+type GameType = (typeof GAME_TYPES)[number];
+const queryGameType = typeof route.query.game_type === 'string' ? route.query.game_type : '';
+const gameType = ref<GameType>(
+  (GAME_TYPES as readonly string[]).includes(queryGameType) ? (queryGameType as GameType) : 'ludo',
+);
+const form = reactive({
+  max_players: 4,
+  turn_seconds: gameType.value === 'uno' ? 30 : gameType.value === 'scrabble' ? 90 : 40,
+});
 
 const canCreate = computed(() => !!assignmentId || isProfessor.value);
 const gameLabel = computed(() =>
   gameType.value === 'uno' ? 'Uno educativo' : gameType.value === 'scrabble' ? 'Scrabble educativo' : 'Ludo',
 );
-
-function onGameTypeChange(): void {
-  form.turn_seconds = gameType.value === 'uno' ? 30 : gameType.value === 'scrabble' ? 90 : 40;
-}
 
 onMounted(load);
 
@@ -307,12 +304,12 @@ async function loadStudentSections(): Promise<SectionOption[]> {
 }
 
 async function loadRooms(): Promise<void> {
-  const filter = assignmentId
+  const scope = assignmentId
     ? `assignment_id=${encodeURIComponent(assignmentId)}`
     : selectedSection.value
       ? `section_id=${encodeURIComponent(selectedSection.value)}`
       : '';
-  if (!filter) {
+  if (!scope) {
     rooms.value = [];
     return;
   }
@@ -320,7 +317,9 @@ async function loadRooms(): Promise<void> {
   actionError.value = '';
   existingCode.value = '';
   try {
-    const res = await api.get<RoomSummary[] | { error?: string }>(`/api/game/rooms?${filter}`);
+    const res = await api.get<RoomSummary[] | { error?: string }>(
+      `/api/game/rooms?${scope}&game_type=${encodeURIComponent(gameType.value)}`,
+    );
     if (res.ok && Array.isArray(res.data)) {
       rooms.value = res.data;
     } else {
@@ -367,11 +366,23 @@ async function createRoom(): Promise<void> {
 function joinByCode(): void {
   const code = joinCode.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length < 4) return;
-  void router.push({ path: `/game/${code}`, query: assignmentId ? { assignment_id: assignmentId } : {} });
+  void router.push({
+    path: `/game/${code}`,
+    query: {
+      ...(assignmentId ? { assignment_id: assignmentId } : {}),
+      game_type: gameType.value,
+    },
+  });
 }
 
 function openRoom(code: string): void {
-  void router.push({ path: `/game/${code}`, query: assignmentId ? { assignment_id: assignmentId } : {} });
+  void router.push({
+    path: `/game/${code}`,
+    query: {
+      ...(assignmentId ? { assignment_id: assignmentId } : {}),
+      game_type: gameType.value,
+    },
+  });
 }
 
 function canManage(room: RoomSummary): boolean {
