@@ -37,4 +37,5 @@ interface Env {
   // pero ese archivo se regenera. Ver wrangler.toml (GAME_ROOM / GameRoom).
   GAME_ROOM: DurableObjectNamespace;
   UNO_ROOM: DurableObjectNamespace;
+  SCRABBLE_ROOM: DurableObjectNamespace;
 }

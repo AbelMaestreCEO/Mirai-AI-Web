@@ -285,6 +285,7 @@
             <button class="ludo-link" type="button" @click="startChangeModes">🔁 Cambiar modos</button>
             <button v-if="selectedModes.includes('ludo')" class="ludo-link" type="button" @click="openLudo">🎲 Jugar Ludo multijugador</button>
             <button v-if="selectedModes.includes('uno')" class="ludo-link" type="button" @click="openUno">🃏 Jugar Uno educativo</button>
+            <button v-if="selectedModes.includes('scrabble')" class="ludo-link" type="button" @click="openScrabble">🔤 Jugar Scrabble educativo</button>
           </div>
         </div>
 
@@ -629,7 +630,7 @@ const fatal = ref('');
 const isImageName = (name: string) => /\.(png|jpg|jpeg|webp)$/i.test(name);
 
 // ── Módulos Aprender / Hacer ──────────────────────────────────────────────
-type TaskMethod = 'document' | 'quiz4' | 'quiz_free' | 'flashcards' | 'find_error' | 'recall' | 'summary' | 'concept_map' | 'predict_output' | 'find_bug' | 'order_code' | 'ludo' | 'uno';
+type TaskMethod = 'document' | 'quiz4' | 'quiz_free' | 'flashcards' | 'find_error' | 'recall' | 'summary' | 'concept_map' | 'predict_output' | 'find_bug' | 'order_code' | 'ludo' | 'uno' | 'scrabble';
 
 const ACTIVITY_METHODS: TaskMethod[] = ['flashcards', 'find_error', 'recall', 'summary', 'concept_map', 'predict_output', 'find_bug', 'order_code'];
 
@@ -707,6 +708,7 @@ const METHOD_LABELS: Record<TaskMethod, string> = {
   order_code: 'Ordena el código',
   ludo: 'Ludo multijugador',
   uno: 'Uno educativo',
+  scrabble: 'Scrabble educativo',
 };
 
 const TASK_MODE_META: Record<string, { icon: string; label: string; description: string }> = {
@@ -723,6 +725,7 @@ const TASK_MODE_META: Record<string, { icon: string; label: string; description:
   order_code: { icon: '🔀', label: 'Ordena el código', description: 'Reordena las líneas del programa.' },
   ludo: { icon: '🎲', label: 'Ludo multijugador', description: 'Juega con la clase y suma puntos.' },
   uno: { icon: '🃏', label: 'Uno educativo', description: 'Cartas y preguntas para repasar.' },
+  scrabble: { icon: '🔤', label: 'Scrabble educativo', description: 'Forma palabras y responde preguntas.' },
 };
 
 const TASK_MODE_GROUPS: { id: string; label: string; icon: string; modes: TaskMethod[] }[] = [
@@ -742,7 +745,7 @@ const TASK_MODE_GROUPS: { id: string; label: string; icon: string; modes: TaskMe
     id: 'multijugador',
     label: 'Multijugador',
     icon: '🎮',
-    modes: ['ludo', 'uno'],
+    modes: ['ludo', 'uno', 'scrabble'],
   },
 ];
 
@@ -948,6 +951,10 @@ async function chooseMethod(next: TaskMethod) {
     openUno();
     return;
   }
+  if (next === 'scrabble') {
+    openScrabble();
+    return;
+  }
   if (next !== 'document') void startQuiz(next);
 }
 
@@ -963,6 +970,11 @@ function openLudo(): void {
 
 function openUno(): void {
   method.value = 'uno';
+  goToPage(router, 'game', `assignment_id=${encodeURIComponent(assignmentId.value)}`);
+}
+
+function openScrabble(): void {
+  method.value = 'scrabble';
   goToPage(router, 'game', `assignment_id=${encodeURIComponent(assignmentId.value)}`);
 }
 

@@ -59,6 +59,11 @@ class_name = "GameRoom"
 name = "UNO_ROOM"
 class_name = "UnoRoom"
 
+# Scrabble educativo: un DO por partida, misma estrategia que GameRoom.
+[[durable_objects.bindings]]
+name = "SCRABBLE_ROOM"
+class_name = "ScrabbleRoom"
+
 [[migrations]]
 tag = "v1-game-room"
 new_sqlite_classes = ["GameRoom"]
@@ -66,6 +71,10 @@ new_sqlite_classes = ["GameRoom"]
 [[migrations]]
 tag = "v2-uno-room"
 new_sqlite_classes = ["UnoRoom"]
+
+[[migrations]]
+tag = "v3-scrabble-room"
+new_sqlite_classes = ["ScrabbleRoom"]
 
 # --- CONFIGURACIÓN DE DOMINIO (Opcional pero recomendado) ---
 # Si quieres que el Worker responda directamente en aberumirai.com

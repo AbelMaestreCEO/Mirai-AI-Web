@@ -114,6 +114,15 @@ export interface GameMessage {
   round?: number;
   stats?: UnoFinalStats | null;
   standings?: { id: string; rank: number; finalPercent: number }[];
+  // Scrabble
+  rack?: ScrabbleTile[];
+  board?: ScrabbleBoard;
+  words?: string[];
+  score?: number;
+  bagCount?: number;
+  consecutivePasses?: number;
+  wordScore?: number;
+  word?: string;
   [key: string]: unknown;
 }
 
@@ -212,6 +221,92 @@ export interface UnoFinalStats {
 }
 
 export type SocketStatus = 'connecting' | 'open' | 'closed' | 'reconnecting' | 'error';
+
+/* ─────────────── Scrabble educativo ─────────────── */
+
+export interface ScrabbleTile {
+  id: string;
+  letter: string;
+  value: number;
+  blank: boolean;
+}
+
+export interface ScrabbleCell {
+  letter: string;
+  blank: boolean;
+  value: number;
+  turn: number;
+}
+
+export type ScrabbleBoard = (ScrabbleCell | null)[][];
+
+export interface ScrabblePlayer {
+  id: string;
+  nickname: string;
+  role: 'player';
+  avatarUrl?: string | null;
+  seat: number;
+  ready: boolean;
+  connected: boolean;
+  rackCount: number;
+  percent: number;
+  correctCount: number;
+  answered: boolean;
+}
+
+export interface ScrabbleState {
+  roomId: string;
+  code: string;
+  sectionId: string | null;
+  gameType: 'scrabble';
+  maxPlayers: number;
+  turnSeconds: number;
+  answerSeconds: number;
+  gradingMode?: 'formative' | 'summative';
+  status: GameStatus;
+  turnIndex: number;
+  board: ScrabbleBoard;
+  bagCount: number;
+  consecutivePasses: number;
+  seq: number;
+  version: number;
+  turnDeadline: number | null;
+  questionDeadline: number | null;
+  questionActive: boolean;
+  questionSource: string | null;
+  questionWordScore: number | null;
+  questionWords: string[] | null;
+  winnerId: string | null;
+  players: ScrabblePlayer[];
+}
+
+export interface ScrabbleQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  difficulty: Difficulty;
+  wordScore: number;
+  words: string[];
+  deadline: number | null;
+  answered?: boolean;
+}
+
+export interface ScrabbleFinalStats {
+  rank: number;
+  percent: number;
+  correctCount: number;
+  score: number;
+}
+
+export const BOARD_SIZE = 15;
+export const RACK_SIZE = 7;
+export const CENTER_CELL = 7;
+
+export const SCRABBLE_LETTER_VALUES: Record<string, number> = {
+  a: 1, b: 3, c: 3, d: 2, e: 1, f: 4, g: 2, h: 4, i: 1, j: 8, k: 8, l: 1,
+  m: 3, n: 1, ñ: 8, o: 1, p: 3, q: 5, r: 1, s: 1, t: 1, u: 1, v: 4, w: 8,
+  x: 8, y: 4, z: 10,
+};
 
 export interface GameSocketHandlers {
   onMessage: (message: GameMessage) => void;

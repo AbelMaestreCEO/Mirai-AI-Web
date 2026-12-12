@@ -5,6 +5,7 @@
     <button class="entry-btn" type="button" @click="goLobby">Volver al lobby</button>
   </div>
   <UnoRoomPage v-else-if="kind === 'uno'" />
+  <ScrabbleRoomPage v-else-if="kind === 'scrabble'" />
   <GameRoomPage v-else />
 </template>
 
@@ -14,11 +15,12 @@ import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/lib/api';
 import GameRoomPage from '@/pages/GameRoomPage.vue';
 import UnoRoomPage from '@/pages/UnoRoomPage.vue';
+import ScrabbleRoomPage from '@/pages/ScrabbleRoomPage.vue';
 
 const route = useRoute();
 const router = useRouter();
 const code = String(route.params.code ?? '').toUpperCase();
-const kind = ref<'loading' | 'ludo' | 'uno' | 'error'>('loading');
+const kind = ref<'loading' | 'ludo' | 'uno' | 'scrabble' | 'error'>('loading');
 const error = ref('');
 
 onMounted(async () => {
@@ -31,7 +33,12 @@ onMounted(async () => {
       kind.value = 'error';
       return;
     }
-    kind.value = res.data.game_type === 'uno' ? 'uno' : 'ludo';
+    kind.value =
+      res.data.game_type === 'uno'
+        ? 'uno'
+        : res.data.game_type === 'scrabble'
+          ? 'scrabble'
+          : 'ludo';
   } catch {
     error.value = 'No se pudo abrir la sala.';
     kind.value = 'error';

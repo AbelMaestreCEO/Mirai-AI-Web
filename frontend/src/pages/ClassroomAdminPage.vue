@@ -1358,6 +1358,7 @@ const TASK_MODE_GROUPS: TaskModeGroup[] = [
     options: [
       { value: 'ludo', label: 'Ludo multijugador', icon: '🎲', description: 'Juega con la clase y suma puntos.' },
       { value: 'uno', label: 'Uno educativo', icon: '🃏', description: 'Cartas y preguntas para repasar.' },
+      { value: 'scrabble', label: 'Scrabble educativo', icon: '🔤', description: 'Forma palabras y responde preguntas.' },
     ],
   },
 ];

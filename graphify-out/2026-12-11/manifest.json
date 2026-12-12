@@ -768,9 +768,9 @@
     "semantic_hash": ""
   },
   "workers/routes/classroom.ts": {
-    "mtime": 1797038333.7817013,
-    "seen": 1797038388.257942,
-    "ast_hash": "00c340106d4e7118fd1b2690e5f8dfd8",
+    "mtime": 1797038559.2478569,
+    "seen": 1797038597.5637999,
+    "ast_hash": "3f2c3c387080bfb2fc7da3c4bba1f2ba",
     "semantic_hash": ""
   },
   "workers/routes/code-chat.ts": {
@@ -1386,9 +1386,9 @@
     "semantic_hash": ""
   },
   "workers/routes/activities.ts": {
-    "mtime": 1797038361.517527,
-    "seen": 1797038388.257689,
-    "ast_hash": "4a7e6fe87038be4997a9513aebbbc710",
+    "mtime": 1797038571.1376622,
+    "seen": 1797038597.5634906,
+    "ast_hash": "7d6176c2eca70dc0b2456259d0ba9ac9",
     "semantic_hash": ""
   },
   "workers/durable/GameRoom.ts": {
@@ -1428,9 +1428,9 @@
     "semantic_hash": ""
   },
   "workers/lib/game-questions.ts": {
-    "mtime": 1797038312.2219453,
-    "seen": 1797038388.256149,
-    "ast_hash": "fc95ab8d065a265c501ef909444483dc",
+    "mtime": 1797038548.8488965,
+    "seen": 1797038597.5622272,
+    "ast_hash": "810aeef5cc507c3ecf754bb8a50e46a1",
     "semantic_hash": ""
   },
   "ludo.md": {
@@ -2328,9 +2328,9 @@
     "semantic_hash": ""
   },
   "workers/lib/question-quality.ts": {
-    "mtime": 1797038289.5548706,
-    "seen": 1797038388.256731,
-    "ast_hash": "416d25b1ad51821fc2c1446d560a5266",
+    "mtime": 1797038542.2005606,
+    "seen": 1797038597.5626593,
+    "ast_hash": "09d541d26d450cb23956216fa8a71c55",
     "semantic_hash": ""
   }
 }

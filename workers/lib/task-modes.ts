@@ -14,6 +14,7 @@ export const TASK_MODES = [
   'order_code',
   'ludo',
   'uno',
+  'scrabble',
 ] as const;
 
 export type TaskMode = (typeof TASK_MODES)[number];
@@ -63,4 +64,5 @@ export const TASK_MODE_LABELS: Record<TaskMode, string> = {
   order_code: 'Ordena el código',
   ludo: 'Ludo multijugador',
   uno: 'Uno educativo',
+  scrabble: 'Scrabble educativo',
 };

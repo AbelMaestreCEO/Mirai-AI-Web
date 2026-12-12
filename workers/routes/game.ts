@@ -16,7 +16,7 @@ const ROOM_ACTION_RE = /^\/api\/game\/rooms\/([A-Za-z0-9]{1,32})\/(join|leave|st
 const MATCH_RE = /^\/api\/game\/matches\/([A-Za-z0-9-]{8,64})$/;
 const CODE_RE = /^[A-Z0-9]{4,12}$/;
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const GAME_TYPES = new Set(['ludo', 'uno']);
+const GAME_TYPES = new Set(['ludo', 'uno', 'scrabble']);
 const ROOM_INFO_RE = /^\/api\/game\/rooms\/([A-Za-z0-9]{1,32})\/info$/;
 
 interface RoomRow {
@@ -187,12 +187,13 @@ async function createRoom(request: Request, env: Env, corsHeaders: Record<string
   }
 
   const isUno = gameType === 'uno';
+  const isScrabble = gameType === 'scrabble';
   const maxPlayers = clampInt(body?.max_players, 2, 4, 4);
-  const turnSeconds = clampInt(body?.turn_seconds, 15, 120, isUno ? 30 : 40);
+  const turnSeconds = clampInt(body?.turn_seconds, 15, 120, isUno ? 30 : isScrabble ? 90 : 40);
   const expiresMinutes = clampInt(body?.expires_in_minutes, 10, 240, 120);
   const assignmentId = body?.assignment_id ? String(body.assignment_id) : null;
   const sectionInput = body?.section_id ? String(body.section_id) : null;
-  const config = normalizeRoomConfig(isUno, body?.config);
+  const config = normalizeRoomConfig(gameType, body?.config);
 
   const scope = await resolveRoomScope(dni, env, { assignmentId, sectionId: sectionInput, professor, admin });
   if ('error' in scope) {
@@ -715,7 +716,12 @@ async function handleWebSocket(
   forward.headers.set('X-Game-Turn-Seconds', String(room.turn_seconds));
   if (room.section_id) forward.headers.set('X-Game-Section', room.section_id);
 
-  const namespace = room.game_type === 'uno' ? env.UNO_ROOM : env.GAME_ROOM;
+  const namespace =
+    room.game_type === 'uno'
+      ? env.UNO_ROOM
+      : room.game_type === 'scrabble'
+        ? env.SCRABBLE_ROOM
+        : env.GAME_ROOM;
   const stub = namespace.get(namespace.idFromName(room.code));
   try {
     return await stub.fetch(forward);
@@ -751,8 +757,14 @@ const UNO_CONFIG_DEFAULTS = {
   grading: 'quiz_placement' as const,
 };
 
-function normalizeRoomConfig(isUno: boolean, raw: unknown): Record<string, unknown> {
-  if (!isUno) return {};
+function normalizeRoomConfig(gameType: string, raw: unknown): Record<string, unknown> {
+  if (gameType === 'scrabble') {
+    const input = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+    return {
+      roundMaxMinutes: clampInt(input.roundMaxMinutes, 5, 60, 30),
+    };
+  }
+  if (gameType !== 'uno') return {};
   const input = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   return {
     roundsToWin: clampInt(input.roundsToWin, 1, 3, UNO_CONFIG_DEFAULTS.roundsToWin),
@@ -1043,7 +1055,8 @@ async function callRoomAction(
     if (target) headers.set('X-Game-Target', target);
     for (const [key, value] of Object.entries(extra ?? {})) headers.set(key, value);
 
-    const namespace = gameType === 'uno' ? env.UNO_ROOM : env.GAME_ROOM;
+    const namespace =
+      gameType === 'uno' ? env.UNO_ROOM : gameType === 'scrabble' ? env.SCRABBLE_ROOM : env.GAME_ROOM;
     const stub = namespace.get(namespace.idFromName(code));
     const response = await stub.fetch(
       new Request(`https://game.internal/${code}`, { method: 'POST', headers })

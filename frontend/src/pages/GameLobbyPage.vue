@@ -15,6 +15,9 @@
       <p v-else-if="gameType === 'uno'">
         Uno educativo: crea una sala y responde preguntas para evitar los +2 y +4.
       </p>
+      <p v-else-if="gameType === 'scrabble'">
+        Scrabble educativo: forma palabras del tema, responde preguntas y suma porcentaje hasta el 100%.
+      </p>
       <p v-else>Salas por turnos con resultados e historial. Entra con un código o crea una sala para tu sección.</p>
     </div>
 
@@ -52,6 +55,7 @@
           <select v-model="gameType" class="select" @change="onGameTypeChange">
             <option value="ludo">Ludo multijugador</option>
             <option value="uno">Uno educativo</option>
+            <option value="scrabble">Scrabble educativo</option>
           </select>
         </label>
         <div class="create-grid">
@@ -64,7 +68,7 @@
             </select>
           </label>
           <label class="field">
-            <span>{{ gameType === 'uno' ? 'Segundos por turno y pregunta' : 'Segundos por turno' }}</span>
+            <span>{{ gameType === 'uno' ? 'Segundos por turno y pregunta' : gameType === 'scrabble' ? 'Segundos por turno' : 'Segundos por turno' }}</span>
             <select v-model.number="form.turn_seconds" class="select">
               <option :value="20">20</option>
               <option :value="30">30</option>
@@ -130,7 +134,7 @@
               <div class="room-code">
                 {{ room.code }}
                 <span class="chip">
-                  {{ room.game_type === 'uno' ? 'Uno' : 'Ludo' }}
+                  {{ room.game_type === 'uno' ? 'Uno' : room.game_type === 'scrabble' ? 'Scrabble' : 'Ludo' }}
                 </span>
                 <span class="chip">{{ room.status === 'playing' ? 'En partida' : 'Lobby' }}</span>
               </div>
@@ -231,13 +235,15 @@ const createdCode = ref('');
 const joinCode = ref('');
 const busyCode = ref('');
 const form = reactive({ max_players: 4, turn_seconds: 40 });
-const gameType = ref<'ludo' | 'uno'>('ludo');
+const gameType = ref<'ludo' | 'uno' | 'scrabble'>('ludo');
 
 const canCreate = computed(() => !!assignmentId || isProfessor.value);
-const gameLabel = computed(() => (gameType.value === 'uno' ? 'Uno educativo' : 'Ludo'));
+const gameLabel = computed(() =>
+  gameType.value === 'uno' ? 'Uno educativo' : gameType.value === 'scrabble' ? 'Scrabble educativo' : 'Ludo',
+);
 
 function onGameTypeChange(): void {
-  form.turn_seconds = gameType.value === 'uno' ? 30 : 40;
+  form.turn_seconds = gameType.value === 'uno' ? 30 : gameType.value === 'scrabble' ? 90 : 40;
 }
 
 onMounted(load);

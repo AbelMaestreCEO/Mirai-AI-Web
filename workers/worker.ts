@@ -163,6 +163,7 @@ export default {
 // `wrangler deploy` falla ("class not found"). Binding GAME_ROOM en wrangler.toml.
 export { GameRoom } from './durable/GameRoom';
 export { UnoRoom } from './durable/UnoRoom';
+export { ScrabbleRoom } from './durable/ScrabbleRoom';
 
 // --- SER ARCHIVOS ESTÁTICOS ---
 /**
