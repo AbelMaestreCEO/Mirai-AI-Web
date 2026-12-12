@@ -30,7 +30,6 @@ export const SAFE_CELLS = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
 const ROLLS_PER_CYCLE = 3;
 const MAX_CYCLES = 15;
 const SPECIAL_CELL_COUNT = 15;
-const ANSWER_SECONDS = 30;
 const EASY_PERCENT = 10;
 const HARD_PERCENT = 20;
 
@@ -211,7 +210,7 @@ export function publicState(state: GameState) {
     sectionId: state.sectionId,
     maxPlayers: state.maxPlayers,
     turnSeconds: state.turnSeconds,
-    answerSeconds: ANSWER_SECONDS,
+    answerSeconds: state.turnSeconds,
     gradingMode: state.gradingMode,
     status: state.status,
     turnIndex: state.turnIndex,
@@ -341,7 +340,7 @@ export class GameRoom extends DurableObject<Env> {
   private ensureAlarm(state: GameState) {
     const deadline =
       state.status === 'question'
-        ? state.questionDeadline ?? Date.now() + ANSWER_SECONDS * 1000
+        ? state.questionDeadline ?? Date.now() + state.turnSeconds * 1000
         : state.turnDeadline ?? Date.now() + state.turnSeconds * 1000;
     this.ctx.storage.setAlarm(deadline);
   }
@@ -354,6 +353,11 @@ export class GameRoom extends DurableObject<Env> {
     const code = request.headers.get('X-Game-Code') || '';
     const sectionId = request.headers.get('X-Game-Section') || null;
     const canManage = request.headers.get('X-Game-CanManage') === '1';
+    const turnHeader = Number(request.headers.get('X-Game-Turn-Seconds'));
+    const turnSeconds =
+      Number.isFinite(turnHeader) && turnHeader > 0
+        ? Math.max(15, Math.min(120, Math.round(turnHeader)))
+        : 40;
 
     if (!dni) return new Response('No autorizado', { status: 401 });
 
@@ -368,8 +372,9 @@ export class GameRoom extends DurableObject<Env> {
       });
     }
 
-    const state = this.loadState() ?? this.createRoom(code, sectionId);
+    const state = this.loadState() ?? this.createRoom(code, sectionId, turnSeconds);
     if (state.status === 'finished') this.resetToLobby(state);
+    if (state.status === 'lobby') state.turnSeconds = turnSeconds;
 
     const player = this.upsertPlayer(state, dni, nickname);
     if (!player) {
@@ -395,7 +400,7 @@ export class GameRoom extends DurableObject<Env> {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  private createRoom(code: string, sectionId: string | null): GameState {
+  private createRoom(code: string, sectionId: string | null, turnSeconds: number): GameState {
     const state: GameState = {
       roomId: code || this.ctx.id.toString(),
       code,
@@ -404,7 +409,7 @@ export class GameRoom extends DurableObject<Env> {
       matchId: null,
       maxScore: 100,
       maxPlayers: 4,
-      turnSeconds: 40,
+      turnSeconds,
       gradingMode: 'summative',
       status: 'lobby',
       players: [],
@@ -895,7 +900,7 @@ export class GameRoom extends DurableObject<Env> {
       return;
     }
 
-    state.questionDeadline = Date.now() + ANSWER_SECONDS * 1000;
+    state.questionDeadline = Date.now() + state.turnSeconds * 1000;
     this.saveState(state);
     this.broadcast({
       type: 'question_phase_started',

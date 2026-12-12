@@ -3,6 +3,7 @@ import { AI_MODEL_NORMAL } from '../lib/ai-models';
 import { requireAuth } from '../lib/auth';
 import { recordConceptErrors } from '../lib/concept-errors';
 import { jsonResponse } from '../lib/http';
+import { balancedPositions, buildDistractorInstructions, moveCorrectOption, validateOptions } from '../lib/question-quality';
 import {
   getSelectedTaskModes,
   recordTaskModeResult,
@@ -392,7 +393,9 @@ ${languageRule(forcedLanguage)}
 - El fragmento de código es corto (5-18 líneas), autocontenido y determinista.
 - No uses entrada de usuario, aleatoriedad, tiempo, red, archivos ni librerías externas.
 - Debe tener una única salida correcta y observable (print, console.log, render o valor de retorno).
-- Genera EXACTAMENTE 4 opciones de salida distintas entre sí; solo una debe ser correcta.
+- Genera EXACTAMENTE 4 opciones de salida; solo una debe ser correcta.
+- Las 3 salidas incorrectas deben ser errores típicos de ejecución (por ejemplo: off-by-one, valor de la última iteración, concatenación en vez de suma, resultado sin división entera), con el mismo formato y longitud similar a la correcta; la correcta no debe destacar.
+${buildDistractorInstructions(level >= 4 ? 'hard' : level === 3 ? 'medium' : 'easy')}
 - "explanation": por qué la salida correcta es esa (máximo 40 palabras).
 - Español neutro.
 - Devuelve SOLO JSON: {"language":"python","code":"...","options":["...","...","...","..."],"correct_index":0,"explanation":"..."}`;
@@ -403,13 +406,15 @@ ${languageRule(forcedLanguage)}
   ], { temperature: 0.5, max_tokens: 2500 }, env);
   const parsed = parseJsonObject(raw);
   const code = String(parsed?.code || '').trim();
-  const options = [...new Set(
+  const options: string[] = [...new Set<string>(
     (Array.isArray(parsed?.options) ? parsed.options : [])
       .map((option: any) => String(option ?? '').trim())
       .filter(Boolean),
   )].slice(0, 4);
   let correctIndex = Number(parsed?.correct_index);
   if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex >= options.length) correctIndex = 0;
+  const optionsCheck = validateOptions({ question: code, options, answer: correctIndex });
+  if (!optionsCheck.ok) throw new Error(`Opciones del reto poco cercanas: ${optionsCheck.reasons.join('; ')}`);
   if (code.length < 20 || options.length < 4) throw new Error('Reto de salida inválido');
   return {
     language: forcedLanguage || normalizeLanguage(parsed?.language),
@@ -426,9 +431,14 @@ async function generatePredictOutput(assignment: any, env: Env, forcedLanguage: 
       withRetry(() => generatePredictQuestion(assignment, env, forcedLanguage, index + 1), 2),
     ),
   );
+  const positions = balancedPositions(questions.length);
+  const balanced = questions.map((question: any, index: number) => {
+    const moved = moveCorrectOption(question.options, Number(question.correct_index), positions[index] ?? index % 4);
+    return { ...question, options: moved.options, correct_index: moved.answer };
+  });
   return {
     instructions: '¿Cuál será la salida de cada código? Hay 4 retos, del más fácil al más difícil.',
-    questions,
+    questions: balanced,
   };
 }
 

@@ -16,7 +16,6 @@ import { recordConceptErrors } from '../lib/concept-errors';
 import { recordTaskModeResult } from '../lib/task-progress';
 import {
   ANSWER_FEEDBACK_SECONDS,
-  ANSWER_SECONDS,
   DEFAULT_CONFIG,
   HAND_SIZE,
   QUESTION_CARD_PENALTY,
@@ -34,6 +33,7 @@ import {
   resetAnswered,
   shuffle,
   topCard,
+  upcomingIndex,
   type PendingQuestion,
   type ReviewItem,
   type UnoCard,
@@ -43,8 +43,6 @@ import {
   type UnoPlayer,
   type UnoState,
 } from '../lib/uno-engine';
-
-const QUESTION_SECONDS = ANSWER_SECONDS;
 
 export type { UnoState } from '../lib/uno-engine';
 
@@ -96,7 +94,7 @@ export function publicState(state: UnoState) {
     gameType: state.gameType,
     maxPlayers: state.maxPlayers,
     turnSeconds: state.turnSeconds,
-    answerSeconds: QUESTION_SECONDS,
+    answerSeconds: state.turnSeconds,
     gradingMode: state.gradingMode,
     status: state.status,
     turnIndex: state.turnIndex,
@@ -113,6 +111,12 @@ export function publicState(state: UnoState) {
     turnDeadline: state.turnDeadline,
     questionDeadline: state.questionDeadline,
     questionKind: state.questionEvent?.kind ?? null,
+    questionSource: (() => {
+      const source = state.questionEvent?.sourceDni;
+      if (!source) return null;
+      const idx = state.players.findIndex((p) => p.dni === source);
+      return idx >= 0 ? `p${idx}` : null;
+    })(),
     canDraw: state.questionEvent === null && state.status === 'playing',
     winnerId: winnerIndex >= 0 ? `p${winnerIndex}` : null,
     players: state.players.map((p, i) => ({
@@ -185,7 +189,7 @@ export class UnoRoom extends DurableObject<Env> {
     const questionDeadline =
       state.questionEvent?.resolveAt ??
       state.questionDeadline ??
-      Date.now() + QUESTION_SECONDS * 1000;
+      Date.now() + state.turnSeconds * 1000;
     const deadline =
       state.status === 'question'
         ? questionDeadline
@@ -201,6 +205,11 @@ export class UnoRoom extends DurableObject<Env> {
     const code = request.headers.get('X-Game-Code') || '';
     const sectionId = request.headers.get('X-Game-Section') || null;
     const canManage = request.headers.get('X-Game-CanManage') === '1';
+    const turnHeader = Number(request.headers.get('X-Game-Turn-Seconds'));
+    const turnSeconds =
+      Number.isFinite(turnHeader) && turnHeader > 0
+        ? Math.max(15, Math.min(120, Math.round(turnHeader)))
+        : 30;
 
     if (!dni) return new Response('No autorizado', { status: 401 });
 
@@ -215,8 +224,9 @@ export class UnoRoom extends DurableObject<Env> {
       });
     }
 
-    const state = this.loadState() ?? this.createRoom(code, sectionId);
+    const state = this.loadState() ?? this.createRoom(code, sectionId, turnSeconds);
     if (state.status === 'finished') this.resetToLobby(state);
+    if (state.status === 'lobby') state.turnSeconds = turnSeconds;
 
     const player = this.upsertPlayer(state, dni, nickname);
     if (!player) {
@@ -242,7 +252,7 @@ export class UnoRoom extends DurableObject<Env> {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  private createRoom(code: string, sectionId: string | null): UnoState {
+  private createRoom(code: string, sectionId: string | null, turnSeconds: number): UnoState {
     const state: UnoState = {
       roomId: code || this.ctx.id.toString(),
       code,
@@ -252,7 +262,7 @@ export class UnoRoom extends DurableObject<Env> {
       gameType: 'uno',
       maxScore: 100,
       maxPlayers: 4,
-      turnSeconds: 30,
+      turnSeconds,
       gradingMode: 'summative',
       status: 'lobby',
       players: [],
@@ -797,11 +807,7 @@ export class UnoRoom extends DurableObject<Env> {
       const kind = played.value === 'plus2' ? 'plus2' : 'plus4';
       const difficulty: UnoDifficulty = played.value === 'plus2' ? 'easy' : 'hard';
       const drawCount = played.value === 'plus2' ? 2 : 4;
-      const others = activePlayers(state).filter((p) => p.dni !== dni);
-      const targets =
-        state.config.plusScope === 'next'
-          ? others.slice(0, 1).map((p) => p.dni)
-          : others.map((p) => p.dni);
+      const targets = this.nextPlayerTarget(state, dni);
       this.openQuestionEvent(state, {
         kind,
         sourceDni: dni,
@@ -813,9 +819,7 @@ export class UnoRoom extends DurableObject<Env> {
     }
 
     if (played.value === 'question') {
-      const targets = activePlayers(state)
-        .filter((p) => p.dni !== dni)
-        .map((p) => p.dni);
+      const targets = this.nextPlayerTarget(state, dni);
       this.openQuestionEvent(state, {
         kind: 'question',
         sourceDni: dni,
@@ -887,6 +891,14 @@ export class UnoRoom extends DurableObject<Env> {
 
   /* ─────────────── preguntas ─────────────── */
 
+  /** Jugador activo que sigue en la dirección actual (destino de +2/+4/?). */
+  private nextPlayerTarget(state: UnoState, dni: string): string[] {
+    const idx = upcomingIndex(state, false);
+    const next = state.players[idx];
+    if (!next || next.role !== 'player' || next.dni === dni) return [];
+    return [next.dni];
+  }
+
   private openQuestionEvent(
     state: UnoState,
     event: {
@@ -897,7 +909,7 @@ export class UnoRoom extends DurableObject<Env> {
       difficulty: UnoDifficulty;
     }
   ) {
-    const deadline = Date.now() + QUESTION_SECONDS * 1000;
+    const deadline = Date.now() + state.turnSeconds * 1000;
     state.questionEvent = { ...event, deadline, answerAt: {}, resolveAt: null };
     state.pendingQuestions = {};
     state.answers = {};
@@ -950,6 +962,7 @@ export class UnoRoom extends DurableObject<Env> {
         options: question.options,
         difficulty: question.difficulty,
         kind: event.kind,
+        sourceDni: event.sourceDni ? this.publicId(state, event.sourceDni) : null,
         drawCount: event.drawCount,
         penaltyPercent: event.kind === 'question' ? QUESTION_CARD_PENALTY : 0,
         deadline,
@@ -1463,6 +1476,9 @@ export class UnoRoom extends DurableObject<Env> {
             options: question.options,
             difficulty: question.difficulty,
             kind: state.questionEvent?.kind ?? null,
+            sourceDni: state.questionEvent?.sourceDni
+              ? this.publicId(state, state.questionEvent.sourceDni)
+              : null,
             drawCount: state.questionEvent?.drawCount ?? 1,
             penaltyPercent: state.questionEvent?.kind === 'question' ? QUESTION_CARD_PENALTY : 0,
             deadline: state.questionDeadline,

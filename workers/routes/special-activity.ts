@@ -473,10 +473,13 @@ async function getActivityState(request: Request, env: Env, id: string, corsHead
   const limit = Number(activity.time_per_question) || 0;
   const startedAt = Number(activity.question_started_at) || 0;
   const questionDeadline = limit > 0 && startedAt > 0 ? startedAt + limit : null;
+  const timeExpired = questionDeadline !== null && Math.floor(Date.now() / 1000) >= questionDeadline;
 
   return jsonResponse({
     activity: publicActivity(activity),
     question_deadline: questionDeadline,
+    time_expired: timeExpired,
+    can_advance: allAnswered || timeExpired,
     question,
     teams: teams.map((t) => ({
       id: t.id,
@@ -724,7 +727,10 @@ async function nextQuestion(request: Request, env: Env, id: string, corsHeaders:
   const teams = await teamsOf(id, env);
   const answers = await answersFor(id, Number(activity.current_index) || 0, env);
   if (teams.length === 0) return jsonResponse({ error: 'AÃºn no hay estudiantes en la actividad' }, 409, corsHeaders);
-  if (teams.some((t) => !answers.has(t.id))) {
+  const limit = Number(activity.time_per_question) || 0;
+  const startedAt = Number(activity.question_started_at) || 0;
+  const timeExpired = limit > 0 && startedAt > 0 && Math.floor(Date.now() / 1000) >= startedAt + limit;
+  if (!timeExpired && teams.some((t) => !answers.has(t.id))) {
     return jsonResponse({ error: 'Faltan estudiantes o grupos por responder' }, 409, corsHeaders);
   }
 

@@ -64,9 +64,10 @@
             </select>
           </label>
           <label class="field">
-            <span>Segundos por turno</span>
+            <span>{{ gameType === 'uno' ? 'Segundos por turno y pregunta' : 'Segundos por turno' }}</span>
             <select v-model.number="form.turn_seconds" class="select">
               <option :value="20">20</option>
+              <option :value="30">30</option>
               <option :value="40">40</option>
               <option :value="60">60</option>
               <option :value="90">90</option>

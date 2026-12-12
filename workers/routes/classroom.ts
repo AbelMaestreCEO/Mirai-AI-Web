@@ -10,6 +10,7 @@ import { isAdminUser, normalizeDni, requireAuth } from '../lib/auth';
 import { extractTextFromDocx, extractTextFromPDF } from '../lib/documents';
 import { extractTextFromOffice } from '../lib/office-text';
 import { jsonResponse } from '../lib/http';
+import { DISTRACTOR_RULES, balancedPositions, moveCorrectOption, validateOptions } from '../lib/question-quality';
 import { callVision } from '../lib/vision';
 import { recordConceptErrors, ensureConceptErrorsTable } from '../lib/concept-errors';
 import {
@@ -2132,13 +2133,15 @@ Formato exacto:
         ? '{"questions":[{"question":"...","options":["...","...","...","..."],"correct_index":0,"expected_answer":"...","explanation":"...","concept":"..."}]}'
         : '{"questions":[{"question":"...","expected_answer":"...","explanation":"...","concept":"..."}]}';
 
+      const distractorBlock = ['Reglas para las opciones de respuesta:', ...DISTRACTOR_RULES.map((rule) => `- ${rule}`)].join('\n');
+
       const systemPrompt = `Eres la tutora académica de Mirai. Creas evaluaciones cortas y claras sobre la tarea de un estudiante.
 Reglas:
 - Genera EXACTAMENTE 10 preguntas sobre el tema y el enunciado de la tarea.
 - Ordénalas de fácil a difícil: las 4 primeras fáciles, las 3 siguientes de dificultad intermedia y las 3 últimas difíciles.
 - Las preguntas deben ser breves (máximo 25 palabras) y sin ambigüedad.
 ${mode === 'quiz4'
-  ? '- Cada pregunta tiene 4 opciones cortas (máximo 8 palabras) y una sola respuesta correcta.\n- "correct_index" es el índice 0-3 de la opción correcta.'
+  ? `- Cada pregunta tiene 4 opciones cortas (máximo 8 palabras) y una sola respuesta correcta.\n- "correct_index" es el índice 0-3 de la opción correcta.\n${distractorBlock}`
   : '- No incluyas opciones: el estudiante escribirá su respuesta.\n- "expected_answer" es una respuesta modelo breve (máximo 20 palabras).'}
 - "explanation": 1-2 frases que expliquen por qué la respuesta correcta lo es (máximo 30 palabras).
 - "concept": el concepto o tema evaluado, en 2-5 palabras.
@@ -2147,45 +2150,70 @@ ${mode === 'quiz4'
       const userPrompt = `Tarea: ${assignment.title}\n${descripcion ? `Enunciado:\n${descripcion}\n` : ''}
 Formato exacto de respuesta:\n${schema}`;
 
-      const raw = await callAI(
-        AI_MODEL_NORMAL,
-        [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-        { temperature: 0.7, max_tokens: 6000 },
-        env,
-      );
+      const buildQuestions = (raw: string) => {
+        const parsed = parseQuizJson(raw);
+        const rawQuestions = Array.isArray(parsed?.questions) ? parsed.questions.slice(0, 10) : [];
+        if (rawQuestions.length < 10) throw new Error('La IA no generó las 10 preguntas');
+        return rawQuestions.map((q: any, index: number) => {
+          const question = String(q?.question || '').trim();
+          if (!question) throw new Error('Pregunta vacía');
+          const base: any = {
+            index,
+            level: quizLevelAt(index),
+            points: points[index],
+            question,
+            expected_answer: String(q?.expected_answer || '').trim(),
+            explanation: String(q?.explanation || '').trim().slice(0, 240),
+            concept: String(q?.concept || '').trim().slice(0, 80),
+          };
+          if (mode === 'quiz4') {
+            const options = Array.isArray(q?.options)
+              ? q.options.map((o: any) => String(o || '').trim()).filter(Boolean).slice(0, 4)
+              : [];
+            if (options.length !== 4) throw new Error('Opciones incompletas');
+            const correctIndex = Math.min(3, Math.max(0, Number(q?.correct_index) || 0));
+            const check = validateOptions({ question, options, answer: correctIndex });
+            if (!check.ok) throw new Error(check.reasons.join('; '));
+            base.options = options;
+            base.correct_index = correctIndex;
+          }
+          return base;
+        });
+      };
 
-      const parsed = parseQuizJson(raw);
-      const rawQuestions = Array.isArray(parsed?.questions) ? parsed.questions.slice(0, 10) : [];
-      if (rawQuestions.length < 10) {
-        return jsonResponse({ error: 'La IA no generó las 10 preguntas. Inténtalo de nuevo.' }, 502, corsHeaders);
+      let questions: any[] | null = null;
+      let lastError: any = null;
+      for (let attempt = 0; attempt < 2 && !questions; attempt++) {
+        try {
+          const attemptSystem = attempt === 0
+            ? systemPrompt
+            : `${systemPrompt}\nRehaz las opciones para que sean aún más parecidas entre sí en forma, longitud y cercanía.`;
+          const raw = await callAI(
+            AI_MODEL_NORMAL,
+            [
+              { role: 'system', content: attemptSystem },
+              { role: 'user', content: userPrompt },
+            ],
+            { temperature: 0.7, max_tokens: 6000 },
+            env,
+          );
+          questions = buildQuestions(raw);
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      if (!questions) {
+        console.error('Quiz no generado con opciones válidas:', lastError);
+        return jsonResponse({ error: 'La IA no generó las 10 preguntas con opciones válidas. Inténtalo de nuevo.' }, 502, corsHeaders);
       }
 
-      const questions = rawQuestions.map((q: any, index: number) => {
-        const question = String(q?.question || '').trim();
-        if (!question) throw new Error('Pregunta vacía');
-        const base: any = {
-          index,
-          level: quizLevelAt(index),
-          points: points[index],
-          question,
-          expected_answer: String(q?.expected_answer || '').trim(),
-          explanation: String(q?.explanation || '').trim().slice(0, 240),
-          concept: String(q?.concept || '').trim().slice(0, 80),
-        };
-        if (mode === 'quiz4') {
-          const options = Array.isArray(q?.options)
-            ? q.options.map((o: any) => String(o || '').trim()).filter(Boolean).slice(0, 4)
-            : [];
-          if (options.length !== 4) throw new Error('Opciones incompletas');
-          const correctIndex = Math.min(3, Math.max(0, Number(q?.correct_index) || 0));
-          base.options = options;
-          base.correct_index = correctIndex;
-        }
-        return base;
-      });
+      if (mode === 'quiz4') {
+        const positions = balancedPositions(questions.length);
+        questions = questions.map((q: any, index: number) => {
+          const moved = moveCorrectOption(q.options, q.correct_index, positions[index] ?? index % 4);
+          return { ...q, options: moved.options, correct_index: moved.answer };
+        });
+      }
 
       return jsonResponse({
         assignment_id: assignmentId,

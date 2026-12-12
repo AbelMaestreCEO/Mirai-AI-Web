@@ -11,6 +11,7 @@
    ============================================ */
 import { callAI } from './ai';
 import { AI_MODEL_NORMAL } from './ai-models';
+import { balancedPositions, buildDistractorInstructions, moveCorrectOption, validateOptions } from './question-quality';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
@@ -43,7 +44,8 @@ function systemPrompt(): string {
   return [
     'Eres un generador de preguntas de quiz para estudiantes de secundaria.',
     'Las preguntas deben ser claras, breves, en español y apropiadas para menores.',
-    'Cada pregunta tiene exactamente 4 opciones plausibles y una sola correcta.',
+    'Cada pregunta tiene exactamente 4 opciones y una sola correcta.',
+    'Las opciones incorrectas deben ser distractores cercanos y verosímiles, no respuestas obvias.',
     'Añade "explanation": 1-2 frases que expliquen por qué la opción correcta lo es (máximo 30 palabras).',
     'Añade "concept": el concepto o tema evaluado, en 2-5 palabras.',
     'Responde SOLO con un arreglo JSON, sin markdown ni explicaciones.',
@@ -57,11 +59,12 @@ function userPrompt(topic: string, difficulty: Difficulty, count: number): strin
     difficulty === 'easy'
       ? 'fáciles: conceptos básicos del tema, respuesta directa'
       : difficulty === 'medium'
-        ? 'de nivel medio: comprensión y aplicación directa, con distractores plausibles'
-        : 'difíciles: requieren razonar o aplicar el concepto, con distractores cercanos';
+        ? 'de nivel medio: comprensión y aplicación directa'
+        : 'difíciles: requieren razonar o aplicar el concepto';
   return [
     `Tema: ${topic}`,
     `Genera exactamente ${count} preguntas ${level}.`,
+    buildDistractorInstructions(difficulty),
     'No repitas preguntas ni uses la misma respuesta correcta en todas.',
     'Devuelve únicamente el arreglo JSON.',
   ].join('\n');
@@ -89,13 +92,23 @@ function normalizeQuestions(raw: unknown): GeneratedQuestion[] {
     if (!question || options.length !== 4 || !Number.isInteger(answer) || answer < 0 || answer > 3) {
       continue;
     }
-    out.push({
+    const candidate: GeneratedQuestion = {
       question: question.slice(0, 300),
       options: options.map((o) => o.slice(0, 160)),
       answer,
       explanation: String(value.explanation ?? '').trim().slice(0, 240),
       concept: String(value.concept ?? '').trim().slice(0, 80),
+    };
+    const check = validateOptions({
+      question: candidate.question,
+      options: candidate.options,
+      answer: candidate.answer,
     });
+    if (!check.ok) {
+      console.warn('Pregunta descartada por opciones poco cercanas —', check.reasons.join('; '));
+      continue;
+    }
+    out.push(candidate);
   }
   return out;
 }
@@ -118,20 +131,30 @@ async function generateBatch(
       ? `\nNo repitas ni parafrasees estas preguntas ya usadas:\n- ${[...existing].slice(0, 40).join('\n- ')}`
       : '';
 
-  const text = await callAI(
-    AI_MODEL_NORMAL,
-    [
-      { role: 'system', content: systemPrompt() },
-      { role: 'user', content: userPrompt(topic, difficulty, count) + avoid },
-    ],
-    {
-      temperature: 0.8,
-      max_tokens: difficulty === 'easy' ? 3200 : difficulty === 'medium' ? 2600 : 2200,
-    },
-    env
-  );
+  const maxTokens = difficulty === 'easy' ? 3200 : difficulty === 'medium' ? 2600 : 2200;
 
-  return normalizeQuestions(extractJsonArray(text));
+  const request = async (extra: string) => {
+    const text = await callAI(
+      AI_MODEL_NORMAL,
+      [
+        { role: 'system', content: systemPrompt() },
+        { role: 'user', content: userPrompt(topic, difficulty, count) + avoid + extra },
+      ],
+      { temperature: 0.8, max_tokens: maxTokens },
+      env
+    );
+    return normalizeQuestions(extractJsonArray(text));
+  };
+
+  let questions = await request('');
+  if (questions.length < count) {
+    // Reintento único reforzando la cercanía de las opciones.
+    const retry = await request(
+      '\nRehaz cada pregunta asegurando que las 4 opciones sean MUY parecidas entre sí en forma, longitud y cercanía, y que la correcta no destaque.'
+    );
+    if (retry.length > questions.length) questions = retry;
+  }
+  return questions;
 }
 
 async function countQuestions(env: Env, assignmentId: string, difficulty: Difficulty): Promise<number> {
@@ -194,7 +217,12 @@ export async function generateSpecialQuestions(
 ): Promise<GeneratedQuestion[]> {
   const total = Math.min(15, Math.max(1, Math.round(count)));
   const batch = await generateBatch(env, topic, 'medium', total, new Set());
-  return batch.slice(0, total);
+  const questions = batch.slice(0, total);
+  const positions = balancedPositions(questions.length);
+  return questions.map((q, index) => {
+    const moved = moveCorrectOption(q.options, q.answer, positions[index] ?? index % 4);
+    return { ...q, options: moved.options, answer: moved.answer };
+  });
 }
 
 /**

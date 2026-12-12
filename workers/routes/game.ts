@@ -712,6 +712,7 @@ async function handleWebSocket(
   forward.headers.set('X-Game-Code', room.code);
   forward.headers.set('X-Game-Nickname', encodeURIComponent(nickname));
   forward.headers.set('X-Game-CanManage', host ? '1' : '0');
+  forward.headers.set('X-Game-Turn-Seconds', String(room.turn_seconds));
   if (room.section_id) forward.headers.set('X-Game-Section', room.section_id);
 
   const namespace = room.game_type === 'uno' ? env.UNO_ROOM : env.GAME_ROOM;

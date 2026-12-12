@@ -172,6 +172,7 @@ export interface UnoState {
   turnDeadline: number | null;
   questionDeadline: number | null;
   questionKind: 'plus2' | 'plus4' | 'periodic' | 'question' | null;
+  questionSource?: string | null;
   canDraw: boolean;
   winnerId: string | null;
   players: UnoPlayer[];
@@ -183,6 +184,7 @@ export interface UnoQuestion {
   options: string[];
   difficulty: Difficulty;
   kind?: 'plus2' | 'plus4' | 'periodic' | 'question' | null;
+  sourceDni?: string | null;
   drawCount: number;
   penaltyPercent?: number;
   deadline: number | null;

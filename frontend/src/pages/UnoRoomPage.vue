@@ -293,6 +293,7 @@
           </span>
           <span v-if="answerLeft !== null" class="timer">{{ answerLeft }} s</span>
         </div>
+        <p v-if="questionFromLabel" class="question-from">{{ questionFromLabel }}</p>
         <h2 id="uno-q-title" class="question-text">{{ activeQuestion.question }}</h2>
         <div class="options">
           <button
@@ -499,13 +500,27 @@ const statusText = computed(() => {
 });
 
 const questionEventLabel = computed(() => {
+  let detail = '';
   switch (state.value?.questionKind) {
-    case 'plus2': return 'Carta +2: pregunta fácil';
-    case 'plus4': return 'Carta +4: pregunta difícil';
-    case 'question': return 'Carta ?: pregunta intermedia';
-    case 'periodic': return 'Ronda par: pregunta media';
+    case 'plus2': detail = 'Carta +2: pregunta fácil'; break;
+    case 'plus4': detail = 'Carta +4: pregunta difícil'; break;
+    case 'question': detail = 'Carta ?: pregunta intermedia'; break;
+    case 'periodic': detail = 'Ronda par: pregunta media'; break;
     default: return '';
   }
+  const author = state.value?.questionSource ? playerName(state.value.questionSource) : '';
+  return author ? `${author} jugó · ${detail}` : detail;
+});
+
+const questionFromLabel = computed(() => {
+  const q = activeQuestion.value;
+  if (!q) return '';
+  const src = q.sourceDni ?? state.value?.questionSource ?? null;
+  if (!src) return '';
+  const who = playerName(src);
+  if (!who || who === 'Alguien') return '';
+  const card = q.kind === 'plus2' ? '+2' : q.kind === 'plus4' ? '+4' : q.kind === 'question' ? '?' : '';
+  return card ? `${who} te lanzó ${card}` : '';
 });
 
 const connectionBanner = computed(() => {
@@ -598,6 +613,7 @@ function handleMessage(message: GameMessage): void {
           status: 'playing',
           turnIndex: index >= 0 ? index : state.value.turnIndex,
           questionKind: null,
+          questionSource: null,
           turnDeadline: typeof message.deadline === 'number' ? message.deadline : state.value.turnDeadline,
           direction: message.direction === -1 ? -1 : 1,
         };
@@ -609,6 +625,9 @@ function handleMessage(message: GameMessage): void {
       }
       if (state.value && message.activeColor) {
         state.value = { ...state.value, activeColor: message.activeColor };
+      }
+      if (message.card && ['plus2', 'plus4', 'question'].includes(message.card.value)) {
+        pushToast(`${playerName(message.dni)} jugó ${cardLabel(message.card)}`, 'info');
       }
       break;
     case 'hand_update':
@@ -632,7 +651,12 @@ function handleMessage(message: GameMessage): void {
       break;
     case 'question_phase_started':
       if (state.value) {
-        state.value = { ...state.value, status: 'question', questionKind: message.kind ?? null };
+        state.value = {
+          ...state.value,
+          status: 'question',
+          questionKind: message.kind ?? null,
+          questionSource: message.sourceDni ?? null,
+        };
       }
       break;
     case 'question':
@@ -642,6 +666,7 @@ function handleMessage(message: GameMessage): void {
         options: message.options ?? [],
         difficulty: (message.difficulty ?? 'easy') as Difficulty,
         kind: message.kind ?? null,
+        sourceDni: message.sourceDni ?? null,
         drawCount: Number(message.drawCount ?? 1),
         penaltyPercent: Number(message.penaltyPercent ?? 0),
         deadline: typeof message.deadline === 'number' ? message.deadline : null,
@@ -663,7 +688,7 @@ function handleMessage(message: GameMessage): void {
       activeQuestion.value = null;
       questionResult.value = null;
       answerBusy.value = false;
-      if (state.value) state.value = { ...state.value, status: 'playing', questionKind: null };
+      if (state.value) state.value = { ...state.value, status: 'playing', questionKind: null, questionSource: null };
       break;
     case 'penalty_applied':
       if (message.dni === you.value) {
@@ -1475,6 +1500,13 @@ void UNO_COLORS;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.question-from {
+  margin: 10px 0 -4px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent-color);
 }
 
 .q-badge {

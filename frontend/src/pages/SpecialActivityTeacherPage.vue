@@ -94,20 +94,21 @@
                 </button>
                 <button
                   class="btn-secondary sa-big-btn sa-ctrl-center"
-                  :disabled="busy || data.activity.revealed || !data.all_answered"
+                  :disabled="busy || data.activity.revealed || !canAdvance"
                   @click="act('reveal')"
                 >
                   👁 Revelar respuesta
                 </button>
                 <button
                   class="btn-primary sa-big-btn sa-ctrl-right"
-                  :disabled="busy || !data.activity.revealed || !data.all_answered"
+                  :disabled="busy || !data.activity.revealed || !canAdvance"
                   @click="act('next')"
                 >
                   {{ isLastQuestion ? '🏁 Terminar actividad' : 'Siguiente pregunta →' }}
                 </button>
               </div>
-              <p v-if="!data.all_answered" class="sa-hint">El botón "Revelar" se habilita cuando todos los estudiantes o grupos hayan respondido.</p>
+              <p v-if="timeExpired && !data.all_answered && !data.activity.revealed" class="sa-hint">Se agotó el tiempo: puedes revelar y continuar aunque falten respuestas.</p>
+              <p v-else-if="!data.activity.revealed && !canAdvance" class="sa-hint">El botón "Revelar" se habilita cuando todos los estudiantes o grupos hayan respondido o cuando se agote el tiempo.</p>
               <p v-else-if="!data.activity.revealed" class="sa-hint">Revela la respuesta correcta para habilitar "Siguiente pregunta".</p>
             </template>
 
@@ -219,6 +220,8 @@ interface StateResponse {
   activity: ActivityInfo;
   question: QuestionInfo | null;
   question_deadline: number | null;
+  time_expired?: boolean;
+  can_advance?: boolean;
   teams: TeamInfo[];
   participants_count: number;
   answered_count: number;
@@ -315,6 +318,8 @@ const countdownLabel = computed(() => {
   if (value === null) return '';
   return value === 0 ? '⏱ Tiempo agotado' : `⏱ ${value}s`;
 });
+const timeExpired = computed(() => remainingSeconds.value === 0);
+const canAdvance = computed(() => !!data.value?.all_answered || timeExpired.value);
 const isLastQuestion = computed(() => {
   const current = data.value;
   if (!current || !current.question) return false;
